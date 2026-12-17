@@ -1,5 +1,5 @@
-var CACHE = "ai-atelier-v1";
-var SHELL = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.svg", "icon-512.svg"];
+var CACHE = "ai-atelier-v2";
+var SHELL = ["./", "index.html", "images.js", "manifest.webmanifest", "icon.svg", "icon-192.svg", "icon-512.svg"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(

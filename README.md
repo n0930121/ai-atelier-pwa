@@ -1,20 +1,22 @@
 # AI Atelier PWA
 
-五座 AI 工作室（Muse、Grok Bot、Codex、Claude、Antigravity）的週額度儀表板，靜態 PWA，可安裝到手機主畫面、離線開啟介面。
+五座 AI 工作室（Muse、Grok Bot、Codex、Claude、Antigravity）的週額度儀表板，靜態 PWA，可安裝到手機主畫面、離線開啟介面。視覺與原 AI Atelier 空間一致：五張場景圖為原空間的 3D 微縮工作室原圖（WebP 原封不動，以 base64 data URI 放在 `images.js`），版面、招牌、毛玻璃資訊條與日夜光影皆照原空間。
 
 ## 隱私設計
 
 - 本 repo **不含任何真實額度數字**。額度數據以 AES-GCM 加密後放在 `usage.enc.json`（密文），每 6 小時自動更新。
 - 解密金鑰只存在使用者連結的 fragment（`#k=...`）與該裝置瀏覽器的 localStorage，不會上傳、也不在本 repo 內。
 - 沒有金鑰開啟頁面只會看到鎖定畫面，不顯示任何數字。請勿把含金鑰的完整連結外傳。
+- 場景圖片放在公開 repo，任何人都可以下載圖片本身，但圖片不含額度數據。
 
 ## 檔案
 
 | 檔案 | 說明 |
 | --- | --- |
-| `index.html` | 單檔頁面（inline CSS/JS/SVG，無外部依賴） |
+| `index.html` | 單檔頁面（inline CSS/JS，無外部依賴） |
+| `images.js` | 五張原空間場景圖（WebP base64 data URI，約 2.3MB） |
 | `manifest.webmanifest` | PWA manifest |
-| `sw.js` | Service worker：app shell 離線快取，快照 network-first |
+| `sw.js` | Service worker：app shell（含 images.js）離線快取，快照 network-first |
 | `icon.svg` / `icon-192.svg` / `icon-512.svg` | App 圖示 |
 | `usage.enc.json` | 加密快照（自動產生，勿手改） |
 
