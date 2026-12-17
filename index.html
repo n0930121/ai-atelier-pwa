@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10141f">
+<meta name="description" content="AI Atelier：五座 AI 工作室的週額度儀表板，加密快照、每 6 小時自動更新。">
+<title>AI Atelier</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.svg">
+<style>
+:root{
+  --bg:#10141f; --bg2:#161c2c; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.11); --text:#f2f0ea; --muted:#a9b0c2; --faint:#7c8499;
+  --gold:#d9b98a; --shadow:0 18px 44px rgba(0,0,0,.42); --radius:20px;
+  --glow1:rgba(91,122,153,.34); --glow2:rgba(150,128,190,.22); --glow3:rgba(217,160,110,.16);
+}
+html[data-theme="day"]{
+  --bg:#e9e6dd; --bg2:#f4f1e8; --panel:rgba(255,255,255,.62); --panel2:rgba(255,255,255,.82);
+  --line:rgba(70,76,96,.16); --text:#2c3040; --muted:#5d6478; --faint:#8a90a4;
+  --gold:#a87f4c; --shadow:0 16px 38px rgba(90,84,66,.20);
+  --glow1:rgba(122,160,198,.34); --glow2:rgba(190,170,220,.28); --glow3:rgba(238,190,140,.34);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh; color:var(--text);
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(900px 480px at 12% -8%, var(--glow1), transparent 62%),
+    radial-gradient(820px 460px at 88% -10%, var(--glow2), transparent 62%),
+    radial-gradient(700px 520px at 55% 112%, var(--glow3), transparent 64%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+  padding:14px 14px 30px;
+}
+button{font:inherit;cursor:pointer}
+.wrap{width:100%;margin:0 auto}
+header.top{
+  display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 22px;
+  padding:10px 4px 16px;border-bottom:1px solid var(--line);margin-bottom:16px;
+}
+.brand{min-width:min(520px,100%)}
+.eyebrow{letter-spacing:.34em;font-size:11px;color:var(--gold);font-weight:700;margin:0 0 6px}
+h1{margin:0;font-size:clamp(30px,4.2vw,46px);line-height:1.05;font-weight:800;letter-spacing:.01em}
+h1 .thin{font-weight:300;color:var(--muted)}
+.sub{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.65}
+.head-side{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.snapshot-time{color:var(--muted);font-size:13px;text-align:right;line-height:1.6}
+.snapshot-time b{color:var(--text);font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.btn{
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);
+  padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;
+  transition:transform .15s ease,border-color .15s ease,background .15s ease;
+}
+.btn:hover{transform:translateY(-1px);border-color:var(--gold)}
+.btn.primary{background:linear-gradient(135deg,#5b7a99,#7d94b4);color:#fff;border-color:transparent}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.banner{
+  display:none;align-items:center;gap:12px;flex-wrap:wrap;
+  border:1px solid rgba(217,185,138,.45);background:rgba(217,185,138,.12);
+  border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:14px;line-height:1.6;
+}
+.banner.show{display:flex}
+.banner .btn{padding:5px 12px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:stretch}
+@media (max-width:1279px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:699px){.grid{grid-template-columns:minmax(0,1fr)} body{padding:10px 10px 24px} .head-side{align-items:flex-start;margin-left:0} .snapshot-time{text-align:left} .actions{justify-content:flex-start}}
+.card{
+  --accent:#8fb0d1; --accent2:#5b7a99;
+  position:relative;display:grid;grid-template-rows:auto auto auto auto auto 1fr auto auto auto auto;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:12px 14px 14px;overflow:hidden;min-width:0;
+}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--accent2),var(--accent),transparent)}
+.scene{border-radius:14px;overflow:hidden;border:1px solid var(--line);line-height:0}
+.scene svg{width:100%;height:auto;display:block}
+.name-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:12px}
+.name{font-size:19px;font-weight:800;letter-spacing:.01em;white-space:nowrap}
+.scene-label{font-size:12px;color:var(--faint);white-space:nowrap}
+.pct-row{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.pct{font-size:52px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent)}
+.pct small{font-size:24px;font-weight:700}
+.pct-label{color:var(--muted);font-size:13px}
+.bar{height:10px;border-radius:999px;background:rgba(127,140,170,.22);overflow:hidden;margin:8px 0 12px}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .8s ease}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13.5px;line-height:1.55}
+.meta dt{color:var(--faint);white-space:nowrap}
+.meta dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note{
+  margin-top:10px;padding:10px 11px;border-radius:12px;background:rgba(127,140,170,.10);
+  border:1px dashed var(--line);font-size:13.5px;line-height:1.7;color:var(--muted);
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;align-self:start;
+}
+.note:empty::after{content:"（無備註）";color:var(--faint)}
+.stats{margin-top:10px}
+.updated{margin-top:10px;color:var(--faint);font-size:12.5px;font-variant-numeric:tabular-nums}
+.tag{
+  margin-top:8px;align-self:start;justify-self:start;display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:700;color:var(--accent);
+  border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:rgba(127,140,170,.10);
+}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.card.dormant .scene{filter:grayscale(.65) brightness(.62)}
+.card.dormant .pct{color:var(--faint)}
+.zzz{position:absolute;top:14px;right:18px;font-weight:800;color:#e6ecfa;text-shadow:0 2px 10px rgba(10,14,28,.75);pointer-events:none;z-index:2}
+.zzz span{position:absolute;opacity:.35;animation:zzz 2.8s ease-in-out infinite}
+.zzz span:nth-child(1){font-size:15px;right:22px;top:16px}
+.zzz span:nth-child(2){font-size:20px;right:8px;top:2px;animation-delay:.7s}
+.zzz span:nth-child(3){font-size:26px;right:-8px;top:-16px;animation-delay:1.4s}
+@keyframes zzz{0%{opacity:0;transform:translateY(8px) rotate(-6deg)}35%{opacity:.95}100%{opacity:0;transform:translateY(-16px) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.zzz span{animation:none;opacity:.8}.bar i{transition:none}}
+.lock{
+  display:none;text-align:center;padding:64px 22px;border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:var(--shadow);
+}
+.lock.show{display:block}
+.lock svg{margin-bottom:14px}
+.lock h2{margin:0 0 10px;font-size:26px}
+.lock p{margin:0 auto;max-width:560px;color:var(--muted);line-height:1.8;font-size:15px}
+.lock .actions{justify-content:center;margin-top:20px}
+section.history{margin-top:22px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow);padding:16px}
+section.history h2{margin:0 0 4px;font-size:20px}
+section.history .hint{color:var(--faint);font-size:13px;margin:0 0 12px}
+.hist-row{
+  display:grid;grid-template-columns:130px 118px 150px 1fr;gap:6px 14px;align-items:baseline;
+  padding:9px 4px;border-top:1px solid var(--line);font-size:14px;line-height:1.6;
+}
+.hist-row .svc{font-weight:700}
+.hist-row .delta{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.hist-row .when{color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist-row .hnote{color:var(--muted);overflow-wrap:anywhere;white-space:pre-wrap}
+.hist-empty{color:var(--faint);padding:14px 4px;border-top:1px solid var(--line)}
+@media (max-width:699px){.hist-row{grid-template-columns:1fr auto}.hist-row .when{grid-column:1}.hist-row .hnote{grid-column:1/-1}}
+footer{color:var(--faint);font-size:12.5px;line-height:1.7;padding:18px 4px 0}
+dialog{
+  border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--text);
+  width:min(640px,calc(100vw - 24px));padding:20px;box-shadow:var(--shadow);
+}
+dialog::backdrop{background:rgba(6,8,14,.62);backdrop-filter:blur(3px)}
+dialog h2{margin:0 0 8px;font-size:21px}
+dialog p{color:var(--muted);line-height:1.75;font-size:14px;margin:0 0 12px}
+dialog code{background:rgba(127,140,170,.16);padding:1px 6px;border-radius:6px;font-size:12.5px;overflow-wrap:anywhere}
+textarea{
+  width:100%;min-height:170px;resize:vertical;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel);color:var(--text);padding:12px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;
+}
+.dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.error{color:#e79a9a;font-size:14px;min-height:20px;margin-top:8px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <p class="eyebrow">AI ATELIER</p>
+      <h1>AI <span class="thin">Atelier</span></h1>
+      <p class="sub">五座 AI 工作室的週額度儀表板。數據以加密快照發布、每 6 小時自動更新；只有帶金鑰的完整連結能解密查看。</p>
+    </div>
+    <div class="head-side">
+      <div class="snapshot-time" id="snapshotTime">快照時間：—</div>
+      <div class="actions">
+        <button class="btn" id="themeBtn" type="button">切換日夜</button>
+        <button class="btn" id="importBtn" type="button">匯入使用量</button>
+        <button class="btn primary" id="refreshBtn" type="button">重新整理</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="banner" id="overrideBanner" role="status">
+    <span>目前顯示的是<strong>本機匯入覆寫</strong>的資料（只存在這台裝置），不是加密快照。</span>
+    <button class="btn" id="clearOverrideBtn" type="button">清除覆寫，回到加密快照</button>
+  </div>
+
+  <div class="lock" id="lockPanel">
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="28" width="40" height="28" rx="7" fill="#5b7a99"/><path d="M20 28v-7a12 12 0 0 1 24 0v7" fill="none" stroke="#d9b98a" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="40" r="5" fill="#f2f0ea"/><rect x="30" y="40" width="4" height="8" rx="2" fill="#f2f0ea"/></svg>
+    <h2 id="lockTitle">額度已上鎖</h2>
+    <p id="lockText">需要使用含金鑰的完整連結開啟，才能解密查看五座工作室的額度。公開頁面本身不含任何額度數字。</p>
+    <div class="actions">
+      <button class="btn" id="lockImportBtn" type="button">匯入使用量</button>
+      <button class="btn primary" id="lockRefreshBtn" type="button">重新整理</button>
+    </div>
+  </div>
+
+  <main class="grid" id="grid" aria-live="polite"></main>
+
+  <section class="history" id="historySection">
+    <h2>歷史紀錄</h2>
+    <p class="hint">最近 20 筆，依時間由新到舊。</p>
+    <div id="historyList"></div>
+  </section>
+
+  <footer>AI Atelier PWA · 加密快照（AES-GCM）· 金鑰只存在你的連結與這台裝置的瀏覽器儲存中，不會上傳。離線時可開啟介面，最新額度需連網取得。</footer>
+</div>
+
+<dialog id="importDialog" aria-labelledby="importTitle">
+  <h2 id="importTitle">匯入使用量</h2>
+  <p>貼上收集器 JSON 陣列，例如 <code>[{"service":"claude","remainingPercent":80,"resetsAt":"2026-01-01T00:00:00+08:00","note":"範例"}]</code>，或完整的快照格式（含 <code>services</code> 與 <code>history</code>）。套用後只覆寫這台裝置的顯示，可隨時清除回到加密快照。</p>
+  <textarea id="importText" placeholder="在此貼上 JSON…" spellcheck="false"></textarea>
+  <div class="error" id="importError"></div>
+  <div class="dialog-actions">
+    <button class="btn" id="importClearBtn" type="button">清除本機覆寫</button>
+    <button class="btn" id="importCancelBtn" type="button">取消</button>
+    <button class="btn primary" id="importApplyBtn" type="button">套用匯入</button>
+  </div>
+</dialog>
+<script>
+"use strict";
+const ORDER=[
+ {slug:"muse",name:"Muse",label:"莫蘭迪藍畫室",accent:"#9db9d6",accent2:"#5b7a99"},
+ {slug:"grok",name:"Grok Bot",label:"太空站實驗艙",accent:"#8fd8c0",accent2:"#3f9a7d"},
+ {slug:"chatgpt",name:"Codex",label:"夜空書塔",accent:"#c3b2e8",accent2:"#7d68b8"},
+ {slug:"claude",name:"Claude",label:"街角麵包店",accent:"#f2c48d",accent2:"#cf8438"},
+ {slug:"antigravity",name:"Antigravity",label:"天空漂浮島",accent:"#a8d4ea",accent2:"#e88ca0"}
+];
+const NAME_BY_SLUG=Object.fromEntries(ORDER.map(s=>[s.slug,s.name]));
+const ALIAS={muse:"muse",grok:"grok","grok bot":"grok",grokbot:"grok",chatgpt:"chatgpt",codex:"chatgpt",claude:"claude",antigravity:"antigravity"};
+const KEY_STORE="aiAtelierKey", OVERRIDE_STORE="aiAtelierOverride", THEME_STORE="aiAtelierTheme";
+let currentData=null, currentSource=null;
+
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function clampPct(v){const n=Number(v);return Number.isFinite(n)?Math.min(100,Math.max(0,n)):null;}
+function fmtPct(v){const n=clampPct(v);if(n===null)return"—";return (Math.round(n*10)/10).toString().replace(/\.0$/,"");}
+const dtf=new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false});
+const dtfFull=new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+function fmtTime(v){if(!v)return"—";const d=new Date(v);return Number.isNaN(d.getTime())?"—":dtf.format(d);}
+function fmtTimeFull(v){if(!v)return"—";const d=new Date(v);return Number.isNaN(d.getTime())?"—":dtfFull.format(d);}
+function countdown(resetAt){
+  if(!resetAt)return"未設定重置時間";
+  const ms=Number(resetAt)-Date.now();
+  if(!Number.isFinite(ms))return"未設定重置時間";
+  if(ms<=0)return"已到重置時間";
+  const mins=Math.floor(ms/60000),d=Math.floor(mins/1440),h=Math.floor(mins%1440/60),m=mins%60;
+  if(d>0)return d+" 天 "+h+" 小時後重置";
+  if(h>0)return h+" 小時 "+m+" 分後重置";
+  return Math.max(m,1)+" 分後重置";
+}
+
+/* ---------- 場景插圖（inline SVG） ---------- */
+function robot(x,y,s,body,trim,hat){
+  return '<g transform="translate('+x+' '+y+') scale('+s+')">'
+  +'<ellipse cx="0" cy="66" rx="34" ry="7" fill="rgba(20,24,40,.28)"/>'
+  +'<rect x="-13" y="48" width="9" height="14" rx="4" fill="'+trim+'"/><rect x="5" y="48" width="9" height="14" rx="4" fill="'+trim+'"/>'
+  +'<ellipse cx="-9" cy="64" rx="10" ry="4.5" fill="#39415c"/><ellipse cx="10" cy="64" rx="10" ry="4.5" fill="#39415c"/>'
+  +'<path d="M-30 14 q-16 8 -13 26" fill="none" stroke="'+trim+'" stroke-width="9" stroke-linecap="round"/>'
+  +'<path d="M30 14 q16 8 13 26" fill="none" stroke="'+trim+'" stroke-width="9" stroke-linecap="round"/>'
+  +'<circle cx="-42" cy="42" r="7" fill="'+body+'"/><circle cx="42" cy="42" r="7" fill="'+body+'"/>'
+  +'<rect x="-31" y="2" width="62" height="52" rx="20" fill="'+body+'"/>'
+  +'<rect x="-31" y="2" width="62" height="52" rx="20" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2"/>'
+  +'<circle cx="0" cy="27" r="11" fill="rgba(255,255,255,.55)"/><circle cx="0" cy="27" r="6" fill="'+trim+'"/>'
+  +'<rect x="-40" y="-44" width="10" height="20" rx="5" fill="'+trim+'"/><rect x="30" y="-44" width="10" height="20" rx="5" fill="'+trim+'"/>'
+  +'<rect x="-36" y="-58" width="72" height="60" rx="24" fill="'+body+'"/>'
+  +'<rect x="-36" y="-58" width="72" height="60" rx="24" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2"/>'
+  +'<rect x="-27" y="-49" width="54" height="42" rx="17" fill="#232a42"/>'
+  +'<circle cx="-12" cy="-31" r="5.5" fill="#bfe9ff"/><circle cx="12" cy="-31" r="5.5" fill="#bfe9ff"/>'
+  +'<circle cx="-10.5" cy="-33" r="1.8" fill="#fff"/><circle cx="13.5" cy="-33" r="1.8" fill="#fff"/>'
+  +'<path d="M-6 -18 q6 5 12 0" fill="none" stroke="#bfe9ff" stroke-width="3" stroke-linecap="round"/>'
+  +'<ellipse cx="-21" cy="-20" rx="5" ry="3.2" fill="#f4a9b8" opacity=".85"/><ellipse cx="21" cy="-20" rx="5" ry="3.2" fill="#f4a9b8" opacity=".85"/>'
+  +(hat||'<line x1="0" y1="-58" x2="0" y2="-74" stroke="'+trim+'" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-79" r="6" fill="'+trim+'"/><circle cx="-2" cy="-81" r="2" fill="#fff" opacity=".8"/>')
+  +'</g>';
+}
+function stars(n,seed,w,h,color){
+  let out="",s=seed;
+  for(let i=0;i<n;i++){s=(s*1103515245+12345)%2147483648;const x=s%w;s=(s*1103515245+12345)%2147483648;const y=s%h;const r=1+(s%3)*.7;
+    out+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(color||"#fff")+'" opacity="'+(.45+(s%50)/100)+'"/>';}
+  return out;
+}
+const SCENES={
+muse:()=>'<svg viewBox="0 0 320 190" role="img" aria-label="Muse 莫蘭迪藍畫室">'
+ +'<defs><linearGradient id="g-muse" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c2da"/><stop offset="1" stop-color="#5b7a99"/></linearGradient></defs>'
+ +'<rect width="320" height="190" fill="url(#g-muse)"/><rect y="146" width="320" height="44" fill="#48637f"/>'
+ +'<rect x="18" y="20" width="52" height="40" rx="4" fill="#e9eef4"/><rect x="24" y="26" width="40" height="28" fill="#7fa3c4"/><circle cx="56" cy="34" r="6" fill="#f6d492"/><path d="M24 54 L40 38 L50 48 L58 42 L64 54 Z" fill="#4c6a8a"/>'
+ +'<rect x="252" y="16" width="46" height="58" rx="4" fill="#e9eef4"/><rect x="258" y="22" width="34" height="46" fill="#c8d6e6"/><circle cx="275" cy="38" r="9" fill="#e8a2b0"/><path d="M258 68 q17-16 34 0 Z" fill="#5b7a99"/>'
+ +'<g><path d="M196 150 L224 62 L252 150" fill="none" stroke="#6b4a2f" stroke-width="7" stroke-linecap="round"/><line x1="224" y1="96" x2="224" y2="154" stroke="#6b4a2f" stroke-width="6" stroke-linecap="round"/>'
+ +'<rect x="196" y="40" width="58" height="66" rx="4" fill="#f7f2e4" stroke="#8a6a45" stroke-width="4"/>'
+ +'<circle cx="238" cy="58" r="8" fill="#f2b879"/><path d="M202 100 L220 72 L234 88 L244 78 L250 100 Z" fill="#7fa3c4"/><path d="M202 100 q12-8 24 0 q12 8 24 0 l0 6 l-48 0 Z" fill="#5b7a99"/></g>'
+ +'<g><ellipse cx="70" cy="132" rx="27" ry="17" fill="#d9b98a"/><circle cx="56" cy="126" r="6" fill="#c96f6f"/><circle cx="72" cy="121" r="6" fill="#e9c46a"/><circle cx="86" cy="129" r="6" fill="#6fa287"/><circle cx="64" cy="138" r="6" fill="#5b7a99"/><circle cx="80" cy="140" r="5" fill="#f4f1e8"/></g>'
+ +'<g stroke-linecap="round"><line x1="286" y1="150" x2="300" y2="116" stroke="#8a6a45" stroke-width="5"/><path d="M300 116 l5-12 4 13 Z" fill="#c96f6f"/><line x1="272" y1="150" x2="282" y2="120" stroke="#8a6a45" stroke-width="5"/><path d="M282 120 l4-11 5 12 Z" fill="#5b7a99"/></g>'
+ +robot(140,86,1.02,"#dfe9f4","#5b7a99",'<path d="M-30 -54 q30-26 60 0 q-30-10-60 0" fill="#48637f"/><ellipse cx="16" cy="-66" rx="17" ry="9" fill="#48637f" transform="rotate(-14 16 -66)"/><circle cx="26" cy="-70" r="5" fill="#e9c46a"/>')
+ +'</svg>',
+grok:()=>'<svg viewBox="0 0 320 190" role="img" aria-label="Grok Bot 太空站實驗艙">'
+ +'<defs><linearGradient id="g-grok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe8d8"/><stop offset="1" stop-color="#4d8f78"/></linearGradient><radialGradient id="g-earth" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#a8dcff"/><stop offset="1" stop-color="#2e6fb8"/></radialGradient></defs>'
+ +'<rect width="320" height="190" fill="url(#g-grok)"/><rect y="150" width="320" height="40" fill="#386b58"/>'
+ +'<circle cx="238" cy="74" r="56" fill="#14213d"/><circle cx="238" cy="74" r="56" fill="none" stroke="#d8efe4" stroke-width="9"/>'+stars(26,77,110,110)
+ +'<g transform="translate(196 24)">'+stars(0,1,1,1)+'</g>'
+ +'<circle cx="252" cy="92" r="30" fill="url(#g-earth)"/><path d="M232 78 q12-10 24-2 q-4 12-16 12 q-12 0-8-10" fill="#69c48d"/><path d="M246 104 q14-4 20 6 q-10 10-22 4 q-4-6 2-10" fill="#69c48d"/><ellipse cx="240" cy="70" rx="12" ry="4" fill="#fff" opacity=".75"/><ellipse cx="262" cy="96" rx="11" ry="4" fill="#fff" opacity=".65"/>'
+ +'<circle cx="206" cy="44" r="3" fill="#fff"/><circle cx="222" cy="34" r="2" fill="#fff"/><circle cx="276" cy="40" r="2.4" fill="#fff"/><circle cx="202" cy="104" r="2" fill="#fff"/>'
+ +'<g><rect x="16" y="34" width="74" height="52" rx="9" fill="#23483c"/><rect x="24" y="42" width="58" height="26" rx="5" fill="#9fe8cf"/><path d="M28 60 l12-10 10 7 12-13 12 9" fill="none" stroke="#1d6b52" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="77" r="4" fill="#f2b879"/><circle cx="48" cy="77" r="4" fill="#e88ca0"/><circle cx="64" cy="77" r="4" fill="#a8dcff"/></g>'
+ +'<g><path d="M34 150 v-34 a10 10 0 0 1 20 0 v34 Z" fill="#cfeee0" opacity=".9"/><path d="M34 132 q10-7 20 0 v18 h-20 Z" fill="#57c79b"/><circle cx="42" cy="140" r="3" fill="#dff7ec"/><circle cx="49" cy="128" r="2.4" fill="#dff7ec"/></g>'
+ +'<g><rect x="66" y="118" width="34" height="32" rx="6" fill="#23483c"/><circle cx="83" cy="130" r="8" fill="none" stroke="#9fe8cf" stroke-width="3"/><path d="M83 124 v6 l5 4" stroke="#9fe8cf" stroke-width="3" fill="none" stroke-linecap="round"/></g>'
+ +robot(138,88,1.02,"#e2f4ea","#3f9a7d",'<path d="M-34 -50 a36 30 0 0 1 68 0 l0 6 a36 12 0 0 1-68 0 Z" fill="rgba(210,240,255,.45)" stroke="#dff7ec" stroke-width="3"/><line x1="24" y1="-72" x2="38" y2="-90" stroke="#3f9a7d" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="-93" r="5" fill="#f2b879"/>')
+ +'</svg>',
+chatgpt:()=>'<svg viewBox="0 0 320 190" role="img" aria-label="Codex 薰衣草紫夜空書塔">'
+ +'<defs><linearGradient id="g-codex" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3f78"/><stop offset="1" stop-color="#8d7cc0"/></linearGradient></defs>'
+ +'<rect width="320" height="190" fill="url(#g-codex)"/>'+stars(46,1234,320,130)
+ +'<path d="M272 22 a24 24 0 1 0 14 40 a19 19 0 1 1-14-40" fill="#f6e7bd"/>'
+ +'<rect y="152" width="320" height="38" fill="#3c3266"/>'
+ +'<g><path d="M30 152 v-78 l26-18 26 18 v78 Z" fill="#5d4f96"/><path d="M24 78 l32-26 32 26 Z" fill="#433a75"/><rect x="46" y="92" width="20" height="28" rx="9" fill="#f6d492"/><line x1="56" y1="92" x2="56" y2="120" stroke="#8a6a45" stroke-width="3"/><rect x="48" y="128" width="16" height="24" rx="7" fill="#332a5c"/></g>'
+ +'<g font-family="ui-monospace,Menlo,Consolas,monospace" font-weight="700">'
+ +'<g transform="rotate(-7 116 44)"><rect x="88" y="28" width="58" height="32" rx="8" fill="rgba(240,236,255,.92)"/><text x="117" y="50" text-anchor="middle" font-size="17" fill="#6a55b0">&lt;/&gt;</text></g>'
+ +'<g transform="rotate(6 236 104)"><rect x="210" y="88" width="54" height="32" rx="8" fill="rgba(240,236,255,.88)"/><text x="237" y="110" text-anchor="middle" font-size="16" fill="#6a55b0">{ ; }</text></g>'
+ +'<g transform="rotate(-5 282 140)"><rect x="258" y="126" width="48" height="28" rx="8" fill="rgba(240,236,255,.82)"/><text x="282" y="146" text-anchor="middle" font-size="14" fill="#6a55b0">fn()</text></g></g>'
+ +'<g><rect x="196" y="140" width="52" height="11" rx="3" fill="#c96f6f"/><rect x="201" y="129" width="44" height="11" rx="3" fill="#e9c46a"/><rect x="206" y="118" width="36" height="11" rx="3" fill="#6fa287"/><rect x="212" y="107" width="26" height="11" rx="3" fill="#7fa3c4"/></g>'
+ +'<g><rect x="86" y="140" width="44" height="11" rx="3" fill="#7d68b8"/><rect x="91" y="129" width="36" height="11" rx="3" fill="#e8a2b0"/></g>'
+ +robot(158,88,1.02,"#e9e2fb","#7d68b8",'<path d="M-26 -56 L0 -96 L26 -56 q-26 10-52 0" fill="#5d4f96"/><path d="M-26 -56 q26 10 52 0 l4 8 q-30 12-60 0 Z" fill="#433a75"/><circle cx="0" cy="-97" r="6" fill="#f6d492"/><path d="M-8 -78 l4 4 M8 -86 l3 3" stroke="#f6d492" stroke-width="3" stroke-linecap="round"/>')
+ +'</svg>',
+claude:()=>'<svg viewBox="0 0 320 190" role="img" aria-label="Claude 奶油杏橘法式街角麵包店">'
+ +'<defs><linearGradient id="g-claude" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8dfba"/><stop offset="1" stop-color="#eab27e"/></linearGradient></defs>'
+ +'<rect width="320" height="190" fill="url(#g-claude)"/><rect y="150" width="320" height="40" fill="#c98d5a"/>'
+ +'<g><rect x="176" y="34" width="128" height="118" fill="#fdf3e0"/><rect x="176" y="34" width="128" height="118" fill="none" stroke="#d9a066" stroke-width="3"/>'
+ +'<rect x="192" y="82" width="44" height="52" rx="4" fill="#8a5a34"/><rect x="197" y="87" width="34" height="30" fill="#ffe9c4"/><path d="M197 117 l34-30 M197 102 l19-15" stroke="#fff" stroke-width="4" opacity=".55"/>'
+ +'<rect x="248" y="82" width="42" height="70" rx="4" fill="#a06a3c"/><circle cx="282" cy="118" r="3.5" fill="#f6d492"/>'
+ +'<g><path d="M168 84 L182 52 h122 l10 32 q-11 10-22 0 q-11 10-22 0 q-11 10-22 0 q-11 10-22 0 q-11 10-22 0 q-11 10-22 0 q-8 7-14 0" fill="#c96f4a"/>'
+ +'<path d="M196 52 l-6 34 M224 52 l-3 36 M252 52 l0 36 M280 52 l3 34" stroke="#fdf3e0" stroke-width="9"/></g>'
+ +'<rect x="204" y="38" width="74" height="20" rx="9" fill="#8a5a34"/><text x="241" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#ffe9c4" letter-spacing="2">BAKERY</text></g>'
+ +'<g><path d="M22 150 v-52 h52 v52 Z" fill="#fdf3e0" stroke="#d9a066" stroke-width="3"/><path d="M16 100 L48 76 L80 100 Z" fill="#c96f4a"/><rect x="38" y="116" width="20" height="34" rx="9" fill="#8a5a34"/><circle cx="34" cy="110" r="6" fill="#ffe9c4"/></g>'
+ +'<g><ellipse cx="104" cy="140" rx="26" ry="9" fill="#8a5a34"/><path d="M86 138 q4-16 18-16 q14 0 18 16 q-18 7-36 0" fill="#e0a458"/><path d="M94 128 q3 5 0 10 M104 125 q3 6 0 12 M114 128 q3 5 0 10" stroke="#b97c36" stroke-width="3" fill="none" stroke-linecap="round"/></g>'
+ +'<g><path d="M262 150 q-16-4-14-16 q10-12 24-4 q16-8 24 4 q2 12-14 16 q-10 3-20 0" fill="#e8b06a"/><path d="M258 136 q8 6 16 2 M278 132 q8 4 14 0" stroke="#b97c36" stroke-width="3" fill="none" stroke-linecap="round"/></g>'
+ +robot(140,88,1.02,"#fdf0dc","#cf8438",'<ellipse cx="0" cy="-60" rx="30" ry="13" fill="#fff7ea"/><circle cx="-16" cy="-68" r="13" fill="#fff7ea"/><circle cx="0" cy="-74" r="15" fill="#fff7ea"/><circle cx="16" cy="-68" r="13" fill="#fff7ea"/><rect x="-30" y="-62" width="60" height="9" rx="4" fill="#f0dfc4"/>')
+ +'</svg>',
+antigravity:()=>'<svg viewBox="0 0 320 190" role="img" aria-label="Antigravity 天空漂浮島">'
+ +'<defs><linearGradient id="g-anti" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0f2"/><stop offset=".62" stop-color="#f6cdd2"/><stop offset="1" stop-color="#f2a9a0"/></linearGradient></defs>'
+ +'<rect width="320" height="190" fill="url(#g-anti)"/><circle cx="278" cy="36" r="20" fill="#fff3cf"/><circle cx="278" cy="36" r="29" fill="#fff3cf" opacity=".35"/>'
+ +'<g fill="#ffffff" opacity=".92"><ellipse cx="46" cy="42" rx="30" ry="13"/><ellipse cx="70" cy="34" rx="22" ry="11"/><ellipse cx="238" cy="150" rx="36" ry="14"/><ellipse cx="268" cy="141" rx="24" ry="11"/><ellipse cx="52" cy="162" rx="34" ry="13"/></g>'
+ +'<g><path d="M70 118 L250 118 L196 176 q-36 14-72 0 Z" fill="#9a7a63"/><path d="M96 118 L150 168 M176 118 L196 158 M226 118 L206 146" stroke="#7d5f4c" stroke-width="5" stroke-linecap="round" opacity=".6"/>'
+ +'<ellipse cx="160" cy="116" rx="96" ry="17" fill="#7fbf8e"/><ellipse cx="160" cy="111" rx="96" ry="16" fill="#97d1a4"/>'
+ +'<circle cx="96" cy="108" r="4" fill="#f2a9c0"/><circle cx="122" cy="114" r="3.4" fill="#fff"/><circle cx="214" cy="110" r="4" fill="#f6d492"/><circle cx="238" cy="114" r="3.4" fill="#f2a9c0"/></g>'
+ +'<g><rect x="216" y="66" width="42" height="38" rx="5" fill="#fdf3e0"/><path d="M210 68 L237 46 L264 68 Z" fill="#e88ca0"/><rect x="230" y="82" width="14" height="22" rx="6" fill="#8a5a34"/><circle cx="224" cy="76" r="4.5" fill="#ffe9c4"/></g>'
+ +'<g><rect x="80" y="82" width="8" height="28" rx="3" fill="#8a5a34"/><circle cx="84" cy="66" r="24" fill="#f2b8c6"/><circle cx="66" cy="78" r="15" fill="#f6cdd2"/><circle cx="102" cy="78" r="15" fill="#f6cdd2"/><circle cx="78" cy="60" r="3" fill="#fff"/><circle cx="94" cy="70" r="3" fill="#fff"/></g>'
+ +'<g><path d="M282 96 q14 4 10 18 q-10 10-22 2 q-8-12 2-20 q5-3 10 0" fill="#ffffff"/><circle cx="278" cy="104" r="2.4" fill="#39415c"/><path d="M270 92 q-6-16 2-24 M282 90 q2-17 12-22" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M270 92 q-6-16 2-24 M282 90 q2-17 12-22" stroke="#f2b8c6" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>'
+ +'<g><path d="M34 96 a17 20 0 1 1 34 0 q0 14-17 22 q-17-8-17-22" fill="#e88ca0"/><path d="M40 80 q11 8 22 0 M51 116 v14 M42 130 h18 l-4 12 h-10 Z" fill="none" stroke="#a85a6e" stroke-width="3"/></g>'
+ +robot(158,52,.92,"#eef7fc","#6fa8c9",'<path d="M-28 -52 q28-22 56 0 l-4 8 q-24-10-48 0 Z" fill="#e88ca0"/><circle cx="20" cy="-66" r="6" fill="#f6d492"/><path d="M-6 -68 q6-10 14-8" stroke="#e88ca0" stroke-width="4" fill="none" stroke-linecap="round"/>')
+ +'</svg>'
+};
+
+/* ---------- 加密快照 ---------- */
+function b64ToBytes(b64){
+  const bin=atob(String(b64).replace(/\s/g,""));
+  const out=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+function b64urlToBytes(s){
+  let b=String(s).trim().replace(/-/g,"+").replace(/_/g,"/");
+  while(b.length%4)b+="=";
+  return b64ToBytes(b);
+}
+function captureKeyFromFragment(){
+  const m=location.hash.match(/(?:^#|&)k=([^&]+)/);
+  if(m){
+    try{
+      const raw=decodeURIComponent(m[1]);
+      if(b64urlToBytes(raw).length===32)localStorage.setItem(KEY_STORE,raw);
+    }catch(e){/* 無效金鑰不儲存 */}
+    history.replaceState(null,"",location.pathname+location.search);
+  }
+}
+async function fetchAndDecrypt(){
+  const keyB64=localStorage.getItem(KEY_STORE);
+  if(!keyB64)throw new Error("NO_KEY");
+  let keyBytes;
+  try{keyBytes=b64urlToBytes(keyB64);}catch(e){throw new Error("BAD_KEY");}
+  if(keyBytes.length!==32)throw new Error("BAD_KEY");
+  const res=await fetch("usage.enc.json?t="+Date.now(),{cache:"no-store"});
+  if(!res.ok)throw new Error("FETCH_"+res.status);
+  const env=await res.json();
+  if(!env||env.v!==1||env.alg!=="AES-GCM"||!env.iv||!env.data)throw new Error("BAD_ENVELOPE");
+  const key=await crypto.subtle.importKey("raw",keyBytes,{name:"AES-GCM"},false,["decrypt"]);
+  let plain;
+  try{
+    plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64ToBytes(env.iv)},key,b64ToBytes(env.data));
+  }catch(e){throw new Error("DECRYPT_FAIL");}
+  const data=JSON.parse(new TextDecoder().decode(plain));
+  if(!data||!Array.isArray(data.services))throw new Error("BAD_PLAINTEXT");
+  if(!data.generatedAt&&env.updatedAt)data.generatedAt=env.updatedAt;
+  if(!Array.isArray(data.history))data.history=[];
+  return data;
+}
+
+/* ---------- 消耗速度 ---------- */
+function burnRate(slug,history){
+  const rows=(history||[]).filter(h=>h&&h.slug===slug&&h.createdAt)
+    .sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+  if(rows.length<2)return null;
+  const spanH=(new Date(rows[rows.length-1].createdAt)-new Date(rows[0].createdAt))/3600000;
+  if(!(spanH>0.05))return null;
+  let drop=0;
+  for(const r of rows){
+    const b=Number(r.beforePct),a=Number(r.afterPct);
+    if(Number.isFinite(b)&&Number.isFinite(a)&&b>a)drop+=b-a;
+  }
+  if(drop<=0)return 0;
+  return drop/spanH;
+}
+function exhaustionText(pct,rate){
+  if(pct!==null&&pct<=0)return"已耗盡";
+  if(pct===null||rate===null||rate<=0)return"—";
+  const eta=new Date(Date.now()+pct/rate*3600000);
+  const hrs=pct/rate;
+  const rel=hrs<24?("約 "+(Math.round(hrs*10)/10)+" 小時後"):("約 "+(Math.round(hrs/24*10)/10)+" 天後");
+  return fmtTime(eta)+"（"+rel+"）";
+}
+
+/* ---------- 渲染 ---------- */
+const grid=document.getElementById("grid"),lockPanel=document.getElementById("lockPanel"),
+ historySection=document.getElementById("historySection"),historyList=document.getElementById("historyList"),
+ snapshotTime=document.getElementById("snapshotTime"),banner=document.getElementById("overrideBanner");
+
+function cardHtml(meta,svc,history){
+  const has=!!svc,pct=has?clampPct(svc.remainingPct):null;
+  const rate=has?burnRate(meta.slug,history):null;
+  const rateText=!has?"—":(rate===null?"資料不足":(rate===0?"0 %/小時（近期無消耗）":(Math.round(rate*100)/100)+" %/小時"));
+  const dormant=pct!==null&&pct<=0;
+  return '<article class="card'+(dormant?" dormant":"")+'" style="--accent:'+meta.accent+';--accent2:'+meta.accent2+'">'
+   +(dormant?'<div class="zzz" aria-hidden="true"><span>Z</span><span>Z</span><span>Z</span></div>':"")
+   +'<div class="scene">'+SCENES[meta.slug]()+'</div>'
+   +'<div class="name-row"><span class="name">'+esc(meta.name)+'</span><span class="scene-label">'+esc(meta.label)+'</span></div>'
+   +(has
+     ?'<div class="pct-row"><span class="pct">'+fmtPct(pct)+'<small>%</small></span><span class="pct-label">週額度剩餘</span></div>'
+      +'<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+fmtPct(pct)+'" aria-label="'+esc(meta.name)+' 週額度剩餘"><i style="width:'+fmtPct(pct)+'%"></i></div>'
+      +'<dl class="meta"><dt>重置倒數</dt><dd data-countdown="'+esc(svc.resetAt||"")+'">'+esc(countdown(svc.resetAt))+'</dd>'
+      +'<dt>重置時間</dt><dd>'+esc(svc.resetAt?fmtTimeFull(svc.resetAt):"—")+'</dd></dl>'
+      +'<div class="note">'+esc(svc.note||"")+'</div>'
+      +'<dl class="meta stats"><dt>消耗速度</dt><dd>'+esc(rateText)+'</dd>'
+      +'<dt>預估耗盡</dt><dd>'+esc(exhaustionText(pct,rate))+'</dd></dl>'
+      +'<div class="updated">更新時間：'+esc(fmtTimeFull(svc.updatedAt))+'</div>'
+     :'<div class="pct-row"><span class="pct">—</span><span class="pct-label">尚無資料</span></div>'
+      +'<div class="bar"><i style="width:0%"></i></div>'
+      +'<dl class="meta"><dt>重置倒數</dt><dd>—</dd><dt>重置時間</dt><dd>—</dd></dl>'
+      +'<div class="note">尚無資料，等待下一次自動更新。</div>'
+      +'<dl class="meta stats"><dt>消耗速度</dt><dd>資料不足</dd><dt>預估耗盡</dt><dd>—</dd></dl>'
+      +'<div class="updated">更新時間：—</div>')
+   +'<span class="tag">已自動更新 · 每 6 小時</span>'
+   +'</article>';
+}
+function renderData(data,source){
+  currentData=data;currentSource=source;
+  lockPanel.classList.remove("show");
+  grid.style.display="";historySection.style.display="";
+  banner.classList.toggle("show",source==="override");
+  const bySlug={};
+  for(const s of data.services||[]){const slug=ALIAS[String(s.slug||s.name||"").trim().toLowerCase()]||s.slug;if(slug)bySlug[slug]=s;}
+  grid.innerHTML=ORDER.map(m=>cardHtml(m,bySlug[m.slug],data.history)).join("");
+  const rows=[...(data.history||[])].filter(h=>h&&h.createdAt)
+    .sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,20);
+  historyList.innerHTML=rows.length?rows.map(h=>{
+    const name=NAME_BY_SLUG[h.slug]||h.slug||"—";
+    return '<div class="hist-row"><span class="svc">'+esc(name)+'</span>'
+     +'<span class="delta">'+fmtPct(h.beforePct)+'% → '+fmtPct(h.afterPct)+'%</span>'
+     +'<span class="when">'+esc(fmtTime(h.createdAt))+'</span>'
+     +'<span class="hnote">'+esc(h.note||"")+'</span></div>';
+  }).join(""):'<div class="hist-empty">尚無歷史紀錄。</div>';
+  snapshotTime.innerHTML=(source==="override"?"本機匯入時間":"快照產生時間")+"：<b>"+esc(fmtTimeFull(data.generatedAt))+"</b>（Asia/Taipei）";
+}
+function renderLocked(title,text){
+  currentData=null;currentSource=null;
+  grid.innerHTML="";grid.style.display="none";historySection.style.display="none";
+  banner.classList.remove("show");
+  document.getElementById("lockTitle").textContent=title;
+  document.getElementById("lockText").textContent=text;
+  lockPanel.classList.add("show");
+  snapshotTime.textContent="快照時間：—";
+}
+async function load(){
+  const btn=document.getElementById("refreshBtn");
+  btn.disabled=true;btn.textContent="讀取中…";
+  try{
+    const overrideRaw=localStorage.getItem(OVERRIDE_STORE);
+    if(overrideRaw){
+      try{renderData(JSON.parse(overrideRaw),"override");return;}
+      catch(e){localStorage.removeItem(OVERRIDE_STORE);}
+    }
+    const data=await fetchAndDecrypt();
+    renderData(data,"snapshot");
+  }catch(err){
+    const code=err&&err.message||"";
+    if(code==="NO_KEY"||code==="BAD_KEY"||code==="DECRYPT_FAIL"){
+      renderLocked("額度已上鎖","需要使用含金鑰的完整連結開啟，才能解密查看五座工作室的額度。公開頁面本身不含任何額度數字；若你已用完整連結開啟過，這台裝置會記住金鑰。");
+    }else if(code.startsWith("FETCH_")){
+      renderLocked("快照尚未發布","目前讀不到加密快照檔案，可能是尚未發布或連線中斷。請稍後按「重新整理」，或先用「匯入使用量」查看本機資料。");
+    }else{
+      renderLocked("讀取失敗","加密快照格式異常，無法顯示額度。請按「重新整理」再試一次，或用含金鑰的完整連結重新開啟。");
+    }
+  }finally{
+    btn.disabled=false;btn.textContent="重新整理";
+  }
+}
+
+/* ---------- 匯入 ---------- */
+function parseReset(v){
+  if(v===null||v===undefined||v==="")return null;
+  if(typeof v==="number")return v;
+  const d=new Date(v);return Number.isNaN(d.getTime())?null:d.getTime();
+}
+function applyImport(text){
+  const parsed=JSON.parse(text);
+  const nowIso=new Date().toISOString();
+  if(Array.isArray(parsed)){
+    const base=currentData?JSON.parse(JSON.stringify(currentData)):{generatedAt:nowIso,services:[],history:[]};
+    if(!Array.isArray(base.services))base.services=[];
+    if(!Array.isArray(base.history))base.history=[];
+    let applied=0;
+    for(const item of parsed){
+      const slug=ALIAS[String(item.service||item.slug||item.name||"").trim().toLowerCase()];
+      if(!slug)continue;
+      const pct=clampPct(item.remainingPercent!==undefined?item.remainingPercent:item.remainingPct);
+      if(pct===null)continue;
+      const idx=base.services.findIndex(s=>(ALIAS[String(s.slug||s.name||"").trim().toLowerCase()]||s.slug)===slug);
+      const before=idx>=0?clampPct(base.services[idx].remainingPct):pct;
+      const svc={slug:slug,name:NAME_BY_SLUG[slug],remainingPct:pct,
+        resetAt:parseReset(item.resetsAt!==undefined?item.resetsAt:item.resetAt),
+        note:String(item.note||""),updatedAt:nowIso};
+      if(idx>=0)base.services[idx]=svc;else base.services.push(svc);
+      base.history.unshift({slug:slug,beforePct:before===null?pct:before,afterPct:pct,createdAt:nowIso,note:svc.note,kind:"manual"});
+      applied++;
+    }
+    if(!applied)throw new Error("陣列裡找不到可辨識的服務（service 需為 muse／grok／chatgpt／claude／antigravity）。");
+    base.generatedAt=nowIso;
+    return base;
+  }
+  if(parsed&&Array.isArray(parsed.services)){
+    return {generatedAt:parsed.generatedAt||nowIso,services:parsed.services,history:Array.isArray(parsed.history)?parsed.history:[]};
+  }
+  throw new Error("格式不符：請貼上 JSON 陣列，或含 services 的快照格式。");
+}
+const dialog=document.getElementById("importDialog");
+function openImport(){document.getElementById("importError").textContent="";dialog.showModal();}
+document.getElementById("importBtn").addEventListener("click",openImport);
+document.getElementById("lockImportBtn").addEventListener("click",openImport);
+document.getElementById("importCancelBtn").addEventListener("click",()=>dialog.close());
+document.getElementById("importApplyBtn").addEventListener("click",()=>{
+  try{
+    const data=applyImport(document.getElementById("importText").value);
+    localStorage.setItem(OVERRIDE_STORE,JSON.stringify(data));
+    dialog.close();renderData(data,"override");
+  }catch(e){
+    document.getElementById("importError").textContent="匯入失敗："+(e.message||e);
+  }
+});
+function clearOverride(){localStorage.removeItem(OVERRIDE_STORE);dialog.close();load();}
+document.getElementById("importClearBtn").addEventListener("click",clearOverride);
+document.getElementById("clearOverrideBtn").addEventListener("click",clearOverride);
+document.getElementById("refreshBtn").addEventListener("click",load);
+document.getElementById("lockRefreshBtn").addEventListener("click",load);
+
+/* ---------- 日夜 ---------- */
+function applyTheme(mode){
+  let theme=mode;
+  if(theme!=="day"&&theme!=="night"){
+    const hour=Number(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",hour:"numeric",hour12:false}).format(new Date()));
+    theme=(hour>=6&&hour<18)?"day":"night";
+  }
+  document.documentElement.dataset.theme=theme;
+  document.querySelector('meta[name="theme-color"]').setAttribute("content",theme==="day"?"#e9e6dd":"#10141f");
+}
+document.getElementById("themeBtn").addEventListener("click",()=>{
+  const next=document.documentElement.dataset.theme==="day"?"night":"day";
+  localStorage.setItem(THEME_STORE,next);applyTheme(next);
+});
+
+/* ---------- 啟動 ---------- */
+captureKeyFromFragment();
+applyTheme(localStorage.getItem(THEME_STORE));
+load();
+setInterval(()=>{
+  document.querySelectorAll("[data-countdown]").forEach(el=>{
+    el.textContent=countdown(el.getAttribute("data-countdown")?Number(el.getAttribute("data-countdown")):null);
+  });
+},60000);
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
