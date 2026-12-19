@@ -19,6 +19,13 @@
   --sans:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
+/* Scrollbars: dashboard deep-blue theme */
+*{scrollbar-width:thin;scrollbar-color:#2a3a5f #0d1220}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0d1220}
+::-webkit-scrollbar-thumb{background:#2a3a5f;border-radius:999px;border:2px solid #0d1220}
+::-webkit-scrollbar-thumb:hover{background:#c9a86a}
+::-webkit-scrollbar-corner{background:#0d1220}
 html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
 img,svg{max-width:100%}
 body{
@@ -159,24 +166,21 @@ h1{margin:4px 0 0;font-family:var(--serif);font-size:clamp(24px,3vw,30px);font-w
 .light{position:absolute;inset:0;pointer-events:none;transition:opacity .7s}
 .stars{position:absolute;inset:0;pointer-events:none}
 .stars .star{position:absolute;width:4px;height:4px;border-radius:50%;background:#fef3c7;animation:twinkle 2.4s ease-in-out infinite}
-.lamp-glow{position:absolute;left:50%;top:52%;width:256px;height:160px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,110,.35),transparent);animation:lamp-glow 3.2s ease-in-out infinite}
-.sign{position:absolute;left:12px;top:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);padding:8px 12px;backdrop-filter:blur(4px);pointer-events:none}
+.sign{z-index:4;position:absolute;left:12px;top:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);padding:8px 12px;backdrop-filter:blur(4px);pointer-events:none}
 .sign .n{margin:0;font-family:var(--serif);font-size:16px;font-weight:700;line-height:1.25;color:#fff;white-space:nowrap}
 .sign .r{margin:2px 0 0;font-size:11px;line-height:1.25;white-space:nowrap}
 .sign .c{margin:0;font-size:11px;line-height:1.25;color:rgba(255,255,255,.7);white-space:nowrap}
-.pill{position:absolute;right:12px;top:12px;white-space:nowrap;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;color:#141021;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
+.pill{z-index:4;position:absolute;right:12px;top:12px;white-space:nowrap;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;color:#141021;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
 .bubble-wrap{position:absolute;left:50%;top:16%;width:max-content;max-width:86%;transform:translateX(-50%);pointer-events:none;z-index:3}
 .bubble{margin:0;border-radius:16px;background:#fffaf0;padding:8px 16px;text-align:center;font-size:14px;font-weight:500;color:#3a2f22;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:bubble-pop .35s cubic-bezier(.34,1.56,.64,1)}
 .bubble-tail{margin:0 auto;width:12px;height:12px;transform:translateY(-6px) rotate(45deg);background:#fffaf0}
 .sparkles{position:absolute;left:50%;top:46%;pointer-events:none;z-index:3}
 .sparkles span{position:absolute;font-size:16px;animation:sparkle-burst .8s ease-out forwards}
-.zzz-wrap{position:absolute;left:56%;top:30%;pointer-events:none;z-index:3}
-.zzz-wrap span{position:absolute;font-family:var(--serif);font-weight:700;color:#c7d2fe;animation:zzz-float 2.8s ease-in-out infinite}
 .sleep-badge{position:absolute;left:50%;top:46%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(16,24,46,.85);padding:6px 14px;box-shadow:0 12px 30px rgba(0,0,0,.4);backdrop-filter:blur(4px);pointer-events:none;z-index:3;white-space:nowrap}
 .sleep-badge .dot{width:8px;height:8px;border-radius:50%;background:#64748b}
 .sleep-badge .eyes{font-size:14px;font-weight:700;letter-spacing:.35em;color:#cbd5e1}
 .sleep-badge .txt{font-size:11px;color:#94a3b8}
-.glass{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.5);padding:0 12px;backdrop-filter:blur(12px);pointer-events:none}
+.glass{z-index:4;position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.5);padding:0 12px;backdrop-filter:blur(12px);pointer-events:none}
 .ring{position:relative;width:52px;height:52px;flex-shrink:0}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .ring-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
@@ -190,7 +194,7 @@ h1{margin:4px 0 0;font-family:var(--serif);font-size:clamp(24px,3vw,30px);font-w
 .glass .reset .at{margin:0;font-size:11px;line-height:1.25;color:rgba(255,255,255,.65);font-variant-numeric:tabular-nums;white-space:nowrap}
 .card-body{display:flex;flex:1;flex-direction:column;padding:10px 12px 12px}
 .progress{height:12px;overflow:hidden;border-radius:999px;background:rgba(0,0,0,.4)}
-.progress i{display:block;height:100%;border-radius:999px;background-size:200% 100%;animation:liquid-shimmer 2.6s linear infinite;transition:width .7s cubic-bezier(.22,1,.36,1)}
+.progress i{display:block;height:100%;border-radius:999px;background-size:200% 100%;transition:width .7s cubic-bezier(.22,1,.36,1)}
 .note{margin:8px 0 0;min-height:40px;font-size:12px;line-height:20px;color:var(--dim);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 .stats{margin-top:6px;margin-bottom:10px;font-size:12px;line-height:20px;color:var(--dim)}
 .stats .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -250,16 +254,10 @@ textarea{width:100%;min-height:170px;resize:vertical;border-radius:12px;border:1
 
 @keyframes char-bounce{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-14px) scale(1.015)}55%{transform:translateY(0) scale(.995)}75%{transform:translateY(-7px) scale(1.008)}100%{transform:translateY(0) scale(1)}}
 .char-bouncing{animation:char-bounce .65s cubic-bezier(.34,1.56,.64,1)}
-@keyframes sleep-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
-.sleep-breathing{animation:sleep-breathe 3.6s ease-in-out infinite}
-@keyframes zzz-float{0%{opacity:0;transform:translateY(6px) rotate(-6deg) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translateY(-46px) rotate(10deg) scale(1.25)}}
 @keyframes bubble-pop{0%{opacity:0;transform:translateY(8px) scale(.8)}60%{opacity:1;transform:translateY(-2px) scale(1.04)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes sparkle-burst{0%{opacity:1;transform:translate(0,0) scale(.6) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(120deg)}}
-@keyframes lamp-glow{0%,100%{opacity:.75}50%{opacity:1}}
-@keyframes liquid-shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
-@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.9}}
 @media (prefers-reduced-motion:reduce){
-  .char-bouncing,.sleep-breathing,.zzz-wrap span,.bubble,.sparkles span,.lamp-glow,.progress i,.stars .star{animation:none}
+  .char-bouncing,.bubble,.sparkles span{animation:none}
 }
 </style>
 </head>
@@ -373,7 +371,7 @@ const META={
    watch:["還可以，但要開始省著用了。","畫到一半了，留意一下額度喔。"],
    low:["額度快見底了……先挑重要的做。","有點累了，等重置補給。"],
    sleep:["嗶……天線燈熄了，眼睛變 — —，重置後再叫我。"]}},
- grok:{name:"Grok Bot",character:"薄荷太空人機器人",room:"薄荷綠軌道太空站",color:"#7fd8b8",soft:"rgba(127,216,184,0.16)",
+ grok:{name:"Grok Bot",character:"深海探索機器人",room:"薄荷綠深海潛航站",color:"#7fd8b8",soft:"rgba(127,216,184,0.16)",
   alt:"Grok Bot 薄荷綠微縮軌道太空站：戴太空頭盔的薄荷機器人漂浮在圓形太空艙旁，艙窗外是地球與星空，試管在失重中漂浮",
   connectMethod:"每 6 小時讀取 grok.com 使用量頁（Settings → Usage）自動更新；需家用電腦開著、Chrome 登入著，讀不到該次自動跳過。",
   lines:{plenty:["嗶嗶！電力全滿，隨時出發！","系統全速運轉中！","今天的問題都交給我！"],
@@ -541,7 +539,7 @@ const grid=document.getElementById("grid"),lockPanel=document.getElementById("lo
  hermesChips=document.getElementById("hermesChips"),
  hermesCount=document.getElementById("hermesCount");
 
-function cardHtml(slug,svc,history,now,isNight){
+function cardHtml(slug,svc,history,now,isNight,generatedAt){
   const meta=META[slug],has=!!svc,pct=has?clampPct(svc.remainingPct):null;
   const status=pct===null?"sleep":statusOf(pct),sleeping=pct!==null&&pct<=0;
   const rate=has?consumptionRate(history,slug):null;
@@ -553,27 +551,17 @@ function cardHtml(slug,svc,history,now,isNight){
   const lightBg=isNight
     ?"radial-gradient(420px 260px at 50% 62%, rgba(255,190,110,0.28), transparent 65%), linear-gradient(180deg, rgba(16,24,64,0.35), transparent 45%, rgba(10,14,34,0.35))"
     :"radial-gradient(520px 300px at 78% 8%, rgba(255,236,190,0.32), transparent 60%), linear-gradient(180deg, rgba(255,255,255,0.06), transparent 40%)";
-  const stars=isNight&&!sleeping
-    ?'<div class="stars" aria-hidden="true">'
-      +[["8%","10%"],["22%","6%"],["64%","8%"],["86%","14%"],["45%","5%"],["94%","30%"]]
-        .map((p,i)=>'<span class="star" style="left:'+p[0]+';top:'+p[1]+';animation-delay:'+(i*0.4)+'s"></span>').join("")
-      +'<div class="lamp-glow"></div></div>'
-    :"";
   const pillBg=status==="sleep"?"#8b93a7":status==="low"?"#f0937a":status==="watch"?"#f2cf8b":meta.color;
   const sleepHtml=sleeping
-    ?'<div class="zzz-wrap" aria-hidden="true">'
-      +[0,1,2].map(i=>'<span style="font-size:'+(16+i*8)+'px;left:'+(i*16)+'px;animation-delay:'+(i*0.9)+'s">Z</span>').join("")
-      +'</div><div class="sleep-badge" aria-hidden="true"><span class="dot"></span><span class="eyes">— —</span><span class="txt">天線燈熄滅</span></div>'
+    ?'<div class="sleep-badge" aria-hidden="true"><span class="dot"></span><span class="eyes">— —</span><span class="txt">天線燈熄滅</span></div>'
     :"";
   const note=has&&svc.note?svc.note:(sleeping?"天線燈熄滅，眼睛變 — —，等待重置醒來":has?"點角色可以互動":"尚無資料，等待下一次自動更新。");
   return '<article class="card" style="border-color:'+meta.color+'55" aria-label="'+esc(meta.name)+' 工作室">'
-   +'<div class="scene">'
+   +'<div class="scene'+(sleeping?" sleeping":"")+'">'
    +'<button type="button" class="poke" data-poke="'+slug+'" aria-label="跟'+esc(meta.character)+'打招呼（'+esc(meta.name)+'）">'
-   +'<img src="'+img+'" alt="'+esc(meta.alt)+'" draggable="false" style="filter:'+filter+'"'
-   +(sleeping?' class="sleep-breathing"':"")+'>'
+   +'<img src="'+img+'" alt="'+esc(meta.alt)+'" draggable="false" style="filter:'+filter+'"'+'>'
    +'</button>'
    +'<div class="light" aria-hidden="true" style="opacity:'+(sleeping?0:1)+';background:'+lightBg+'"></div>'
-   +stars
    +'<div class="sign"><p class="n">'+esc(meta.name)+'</p><p class="r" style="color:'+meta.color+'">'+esc(meta.room)+'</p><p class="c">'+esc(meta.character)+'</p></div>'
    +'<span class="pill" style="background:'+pillBg+'">'+(sleeping?"💤 休眠中":has?STATUS_LABEL[status]:"尚無資料")+'</span>'
    +'<div class="bubble-slot" data-bubble="'+slug+'"></div>'
@@ -597,7 +585,7 @@ function cardHtml(slug,svc,history,now,isNight){
    +'<div class="row"><span class="nowrap">消耗速度 <strong>'+(rate==null?"資料不足":rate.toFixed(2)+"%/小時")+'</strong></span>'
    +'<span class="nowrap right">預估耗盡 <strong>'+esc(fmtEta(pct,rate))+'</strong></span></div>'
    +'<div class="row"><span class="nowrap">來源：已自動更新·每6小時</span>'
-   +'<span class="nowrap right">更新 '+(has?esc(fmtDateTime(Date.parse(svc.updatedAt))):"—")+'</span></div>'
+   +'<span class="nowrap right">更新 '+(generatedAt?esc(fmtDateTime(Date.parse(generatedAt))):"—")+'</span></div>'
    +'</div>'
    +'<span class="tag" style="color:'+meta.color+'">已自動更新 · 每 6 小時</span>'
    +'</div></article>';
@@ -718,6 +706,7 @@ function renderConnect(){
     +'<p class="method">'+esc(META[slug].connectMethod)+'</p></div></li>').join("");
 }
 
+
 function renderData(data,source,keepScroll){
   currentData=data;currentSource=source;
   lockPanel.classList.remove("show");
@@ -729,7 +718,7 @@ function renderData(data,source,keepScroll){
     if(slug&&META[slug])bySlug[slug]=Object.assign({},s,{slug});
   }
   const now=Date.now(),night=isNightNow(now);
-  grid.innerHTML=ORDER.map(slug=>cardHtml(slug,bySlug[slug],data.history,now,night)).join("");
+  grid.innerHTML=ORDER.map(slug=>cardHtml(slug,bySlug[slug],data.history,now,night,data.generatedAt)).join("");
   renderHermes(bySlug,data,now,night);
   renderSummary(ORDER.map(slug=>bySlug[slug]),data.history);
   renderTrend(data.history);
