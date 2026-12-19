@@ -422,7 +422,8 @@ textarea{width:100%;min-height:170px;resize:vertical;border-radius:12px;border:1
     <button class="btn primary" id="importApplyBtn" type="button">套用匯入</button>
   </div>
 </dialog>
-<script src="images.js?v=53"></script>
+<script src="images.js?v=54"></script>
+<script src="scenes-c3.js?v=54"></script>
 <script>
 "use strict";
 const META={
@@ -661,6 +662,7 @@ function claudeSvg(){
  return out;}
 const ANTI_OBJS=[["antiPlanet",42,42,268,.55,.5,1.2,0],["antiPinkBook",514,30,656,.8,.75,1.8,0],["antiMugTop",844,110,980,.85,.8,2,0],["antiSofa",880,236,1085,.45,.4,1,-5],["antiMugLow",894,394,1010,.85,.8,2,0],["antiBlueBook",856,486,956,.5,.45,1.4,0],["antiIsland",1046,228,1230,.55,.5,1.1,0],["antiTinyIsland",988,726,1124,.65,.6,1.4,0]];
 function fxHtml(slug,img,filter){
+  if(window.AtelierScenes && (slug==="claude"||slug==="antigravity"))return '<canvas class="fx" aria-hidden="true" data-atelier-scene="'+slug+'" width="1280" height="960" style="visibility:hidden;width:100%;height:100%;object-fit:cover;filter:'+filter+'"></canvas>';
   const imgs=window.AI_ATELIER_IMAGES||{};
   if(slug==="muse"){
     const svg='<svg class="full" viewBox="0 0 1280 960" aria-hidden="true"><defs><mask id="muse-win-mask"><ellipse cx="995" cy="298" rx="142" ry="150" fill="#fff"/><rect x="1064" y="0" width="216" height="960" fill="#000"/><polygon points="742,528 770,296 945,322 928,549" fill="#000"/></mask><filter id="muse-soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><g mask="url(#muse-win-mask)"><g class="anim-cloud-a" filter="url(#muse-soft)">'+cloudShape(905,208,1.05)+'</g><g class="anim-cloud-b" filter="url(#muse-soft)" opacity="0.92">'+cloudShape(1005,258,.68)+'</g></g></svg>';
@@ -989,6 +991,7 @@ function renderData(data,source,keepScroll){
   }
   const now=Date.now(),night=isNightNow(now);
   grid.innerHTML=ORDER.map(slug=>cardHtml(slug,bySlug[slug],data.history,now,night,data.generatedAt)).join("");
+  window.AtelierScenes?.install(grid,window.AI_ATELIER_IMAGES);
   renderHermes(bySlug,data,now,night);
   renderSummary(ORDER.map(slug=>bySlug[slug]),data.history); spawnFx();
   renderTrend(data.history);
@@ -998,7 +1001,7 @@ function renderData(data,source,keepScroll){
 }
 function renderLocked(title,text){
   currentData=null;currentSource=null;
-  grid.innerHTML="";grid.style.display="none";
+  window.AtelierScenes?.stop();grid.innerHTML="";grid.style.display="none";
   panels.style.display="none";connectPanels.style.display="none";
   summaryEl.classList.remove("show");summaryEl.innerHTML="";
   renderHermesLocked();
@@ -1050,7 +1053,7 @@ grid.addEventListener("click",e=>{
     st.timer=setTimeout(()=>{slot.innerHTML="";},3200);
   }
   if(!sleeping){
-    const img=btn.querySelector("img");
+    const img=btn.parentElement.querySelector("canvas[data-atelier-scene]")||btn.querySelector("img");
     if(img){img.classList.remove("char-bouncing");void img.offsetWidth;img.classList.add("char-bouncing");
       setTimeout(()=>img.classList.remove("char-bouncing"),700);}
     const sp=grid.querySelector('[data-sparkle="'+slug+'"]');
