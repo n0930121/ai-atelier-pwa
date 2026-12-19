@@ -106,11 +106,11 @@ h1{margin:4px 0 0;font-family:var(--serif);font-size:clamp(24px,3vw,30px);font-w
   .hermes-media img{object-position:50% 0%}
 }
 /* 窄版（折疊合起約 360–430px）：場景圖裁切保留角色臉與光球，面板疊下方撐滿 */
-@media (max-width:699px){
-  /* 手機：完整場景 contain 不裁切（招牌＋頭像完整），同圖模糊填底；按鈕列移到圖下方不遮頭像 */
-  .hermes{--hermes-media-h:136px}.hermes-media{background:#0d1220}
-  #hermesBg{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:blur(28px) brightness(.9) saturate(1.02);transform:scale(1.15)}
-  .hermes-media #hermesImg{position:relative;z-index:1;object-fit:contain;object-position:50% 50%}
+@media (max-width:639px){
+  /* 手機照空間規格：<640px aspect 4/3、object-position 12% 0%，控制列在圖下方不遮頭像 */
+  .hermes{--hermes-media-h:calc((100vw - 20px) * 3 / 4)}.hermes-media{background:#0d1220;aspect-ratio:4/3}
+  #hermesBg{display:none}
+  .hermes-media #hermesImg{position:relative;z-index:1;object-fit:cover;object-position:12% 0%}
   .hermes-panel{padding-left:14px;padding-right:14px;gap:8px}.h-head{position:relative;left:auto;right:auto;top:auto;flex-wrap:wrap}
   .h-seg button{padding:0 11px;font-size:13px;min-height:34px}
     .hermes-panel .h-sub{font-size:11.5px;letter-spacing:.1em;line-height:1.5}
@@ -422,7 +422,7 @@ textarea{width:100%;min-height:170px;resize:vertical;border-radius:12px;border:1
     <button class="btn primary" id="importApplyBtn" type="button">套用匯入</button>
   </div>
 </dialog>
-<script src="images.js?v=51"></script>
+<script src="images.js?v=53"></script>
 <script>
 "use strict";
 const META={
