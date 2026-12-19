@@ -1,6 +1,6 @@
 # AI Atelier PWA
 
-五座 AI 工作室（Muse、Grok Bot、Codex、Claude、Antigravity）的週額度儀表板，靜態 PWA，可安裝到手機主畫面、離線開啟介面。視覺與原 AI Atelier 空間一致：五張場景圖為原空間的 3D 微縮工作室原圖（WebP 原封不動，以 base64 data URI 放在 `images.js`），版面、招牌、毛玻璃資訊條與日夜光影皆照原空間。頁首下方另有 Hermes 統籌橫幅（黑白肖像透明去背、直接疊在卡片底色上無接縫零色差＋即時摘要 chips，由解密後的五座資料計算，Hermes 不另外計算餘額；無金鑰時只顯示圖與名稱、不顯示任何數字）。
+五座 AI 工作室（Muse、Grok Bot、Codex、Claude、Antigravity）的週額度儀表板，靜態 PWA，可安裝到手機主畫面、離線開啟介面。視覺與原 AI Atelier 空間一致：五張場景圖為原空間的 3D 微縮工作室原圖（WebP 原封不動，以 base64 data URI 放在 `images.js`），版面、招牌、毛玻璃資訊條與日夜光影皆照原空間。頁首下方另有 Hermes 統籌橫幅（黑白肖像透明去背、直接疊在卡片底色上無接縫零色差；標題右側放統籌狀態大字與狀態句，下方五座迷你狀態籤與即時摘要 chips 撐滿寬度，皆由解密後的五座資料計算，Hermes 不另外計算餘額；無金鑰時只顯示圖與名稱、不顯示任何數字）。
 
 ## 隱私設計
 

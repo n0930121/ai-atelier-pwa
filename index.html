@@ -62,10 +62,25 @@ h1{margin:4px 0 0;font-family:var(--serif);font-size:clamp(24px,3vw,30px);font-w
 /* 肖像為透明去背圖，直接疊在整卡同一底色上零色差；右緣與下緣漸層淡出融入卡片，無直線接縫 */
 .hermes-media img{width:100%;height:100%;object-fit:contain;object-position:left bottom;display:block;-webkit-mask-image:linear-gradient(90deg,#000 60%,transparent 97%),linear-gradient(180deg,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 60%,transparent 97%),linear-gradient(180deg,#000 84%,transparent 100%);mask-composite:intersect}
 #hermesLight{-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 98%),linear-gradient(180deg,#000 80%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 55%,transparent 98%),linear-gradient(180deg,#000 80%,transparent 100%);mask-composite:intersect}
-.hermes-panel{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:12px 18px;background:transparent}
-.hermes-panel .h-name{margin:0;font-family:var(--serif);font-size:24px;font-weight:700;line-height:1.2}
-.hermes-panel .h-sub{margin:0;font-size:12.5px;letter-spacing:.14em;color:var(--accent)}
-.hermes-panel .h-status{margin:0;font-size:14.5px;line-height:1.6;color:var(--text)}
+.hermes-panel{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px 20px;background:transparent;min-width:0}
+.h-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 24px}
+.h-title{min-width:0}
+.h-overview{margin-left:auto;text-align:right;min-width:0}
+.hermes-panel .h-name{margin:0;font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.15}
+.hermes-panel .h-sub{margin:0 0 2px;font-size:12.5px;letter-spacing:.14em;color:var(--accent)}
+.hermes-panel .h-count{margin:0;font-family:var(--serif);font-size:26px;font-weight:700;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hermes-panel .h-status{margin:3px 0 0;font-size:13.5px;line-height:1.55;color:var(--dim)}
+.hermes-studios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hermes-studios:empty{display:none}
+@media (min-width:640px){.hermes-studios{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.h-studio{border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.28);padding:6px 10px 8px;min-width:0}
+.h-studio .top{display:flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}
+.h-studio .dot{flex:none;width:8px;height:8px;border-radius:50%}
+.h-studio .nm{overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+.h-studio .pc{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.h-studio .bar{margin-top:6px;height:5px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden}
+.h-studio .bar i{display:block;height:100%;border-radius:999px}
+.h-studio.sleep{opacity:.65}
 .hermes-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
 .hermes-chips:empty{display:none}
 .hermes-chips .h-chip:nth-child(3){grid-column:span 2}
@@ -245,9 +260,17 @@ textarea{width:100%;min-height:170px;resize:vertical;border-radius:12px;border:1
       <div class="light" id="hermesLight" aria-hidden="true"></div>
     </div>
     <div class="hermes-panel">
-      <p class="h-sub">統籌者 · 調度五座工作室</p>
-      <h2 class="h-name">Hermes</h2>
-      <p class="h-status" id="hermesStatus">額度已上鎖 · 等待完整連結解密</p>
+      <div class="h-head">
+        <div class="h-title">
+          <p class="h-sub">統籌者 · 調度五座工作室</p>
+          <h2 class="h-name">Hermes</h2>
+        </div>
+        <div class="h-overview">
+          <p class="h-count" id="hermesCount"></p>
+          <p class="h-status" id="hermesStatus">額度已上鎖 · 等待完整連結解密</p>
+        </div>
+      </div>
+      <div class="hermes-studios" id="hermesStudios"></div>
       <div class="hermes-chips" id="hermesChips"></div>
     </div>
   </section>
@@ -481,7 +504,8 @@ const grid=document.getElementById("grid"),lockPanel=document.getElementById("lo
  historyList=document.getElementById("historyList"),historyCount=document.getElementById("historyCount"),
  snapshotTime=document.getElementById("snapshotTime"),banner=document.getElementById("overrideBanner"),
  hermesImg=document.getElementById("hermesImg"),hermesLight=document.getElementById("hermesLight"),
- hermesStatus=document.getElementById("hermesStatus"),hermesChips=document.getElementById("hermesChips");
+ hermesStatus=document.getElementById("hermesStatus"),hermesChips=document.getElementById("hermesChips"),
+ hermesCount=document.getElementById("hermesCount"),hermesStudios=document.getElementById("hermesStudios");
 
 function cardHtml(slug,svc,history,now,isNight){
   const meta=META[slug],has=!!svc,pct=has?clampPct(svc.remainingPct):null;
@@ -578,10 +602,20 @@ function renderHermes(bySlug,data,now,night){
     ["快照更新時間",data.generatedAt?fmtDateTime(Date.parse(data.generatedAt)):"—"]
   ];
   hermesChips.innerHTML=chips.map(c=>'<div class="h-chip"><p class="l">'+esc(c[0])+'</p><p class="v">'+esc(c[1])+'</p></div>').join("");
+  hermesCount.textContent=present.length?awake+" / "+present.length+" 座運作中":"";
+  hermesStudios.innerHTML=present.map(slug=>{
+    const pct=clampPct(bySlug[slug].remainingPct),sleep=pct!==null&&pct<=0;
+    return '<div class="h-studio'+(sleep?" sleep":"")+'"><div class="top"><span class="dot" style="background:'+META[slug].color+'"></span>'
+      +'<span class="nm">'+esc(META[slug].name)+'</span>'
+      +'<span class="pc">'+(sleep?"休眠中":esc(fmtPct(pct)))+'</span></div>'
+      +'<div class="bar"><i style="width:'+(pct===null?0:pct)+'%;background:'+META[slug].color+'"></i></div></div>';
+  }).join("");
 }
 function renderHermesLocked(){
   applyHermesLight(isNightNow(Date.now()));
   hermesStatus.textContent="額度已上鎖 · 等待完整連結解密";
+  hermesCount.textContent="";
+  hermesStudios.innerHTML="";
   hermesChips.innerHTML="";
 }
 
