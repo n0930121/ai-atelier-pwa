@@ -54,6 +54,26 @@ h1{margin:4px 0 0;font-family:var(--serif);font-size:clamp(24px,3vw,30px);font-w
 .banner.show{display:flex}
 .banner .btn{padding:4px 12px;font-size:13px}
 
+/* Hermes 統籌橫幅 */
+.hermes{display:grid;grid-template-columns:1fr;overflow:hidden;border-radius:var(--radius);border:1px solid var(--border);background:radial-gradient(640px 320px at 12% -10%,rgba(125,155,184,.20),transparent 62%),linear-gradient(100deg,#0d1220,#161e33 55%,#1c2742);box-shadow:0 18px 50px rgba(0,0,0,.45);margin-bottom:12px}
+@media (min-width:900px){.hermes{grid-template-columns:minmax(260px,340px) minmax(0,1fr);height:240px}}
+.hermes-media{position:relative;height:260px;overflow:hidden;background:transparent}
+@media (min-width:900px){.hermes-media{height:100%}}
+/* 肖像為透明去背圖，直接疊在整卡同一底色上零色差；右緣與下緣漸層淡出融入卡片，無直線接縫 */
+.hermes-media img{width:100%;height:100%;object-fit:contain;object-position:left bottom;display:block;-webkit-mask-image:linear-gradient(90deg,#000 60%,transparent 97%),linear-gradient(180deg,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 60%,transparent 97%),linear-gradient(180deg,#000 84%,transparent 100%);mask-composite:intersect}
+#hermesLight{-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 98%),linear-gradient(180deg,#000 80%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 55%,transparent 98%),linear-gradient(180deg,#000 80%,transparent 100%);mask-composite:intersect}
+.hermes-panel{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:12px 18px;background:transparent}
+.hermes-panel .h-name{margin:0;font-family:var(--serif);font-size:24px;font-weight:700;line-height:1.2}
+.hermes-panel .h-sub{margin:0;font-size:12.5px;letter-spacing:.14em;color:var(--accent)}
+.hermes-panel .h-status{margin:0;font-size:14.5px;line-height:1.6;color:var(--text)}
+.hermes-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
+.hermes-chips:empty{display:none}
+.hermes-chips .h-chip:nth-child(3){grid-column:span 2}
+@media (min-width:900px){.hermes-chips{grid-template-columns:repeat(3,minmax(0,1fr))}.hermes-chips .h-chip:nth-child(3){grid-column:auto}}
+.h-chip{border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.28);padding:5px 11px;min-width:0}
+.h-chip .l{margin:0;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-chip .v{margin:1px 0 0;font-size:14.5px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
 /* Summary */
 .summary{display:none;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
 .summary.show{display:grid}
@@ -218,6 +238,19 @@ textarea{width:100%;min-height:170px;resize:vertical;border-radius:12px;border:1
     <span>目前顯示的是<strong>本機匯入覆寫</strong>的資料（只存在這台裝置），不是加密快照。</span>
     <button class="btn" id="clearOverrideBtn" type="button">清除覆寫，回到加密快照</button>
   </div>
+
+  <section class="hermes" id="hermes" aria-label="Hermes 統籌">
+    <div class="hermes-media">
+      <img id="hermesImg" alt="Hermes 黑白肖像：黑髮白髮箍角色側臉，透明底融入卡片" draggable="false">
+      <div class="light" id="hermesLight" aria-hidden="true"></div>
+    </div>
+    <div class="hermes-panel">
+      <p class="h-sub">統籌者 · 調度五座工作室</p>
+      <h2 class="h-name">Hermes</h2>
+      <p class="h-status" id="hermesStatus">額度已上鎖 · 等待完整連結解密</p>
+      <div class="hermes-chips" id="hermesChips"></div>
+    </div>
+  </section>
 
   <section class="summary" id="summary" aria-label="總覽"></section>
 
@@ -446,7 +479,9 @@ const grid=document.getElementById("grid"),lockPanel=document.getElementById("lo
  summaryEl=document.getElementById("summary"),panels=document.getElementById("panels"),
  connectPanels=document.getElementById("connectPanels"),
  historyList=document.getElementById("historyList"),historyCount=document.getElementById("historyCount"),
- snapshotTime=document.getElementById("snapshotTime"),banner=document.getElementById("overrideBanner");
+ snapshotTime=document.getElementById("snapshotTime"),banner=document.getElementById("overrideBanner"),
+ hermesImg=document.getElementById("hermesImg"),hermesLight=document.getElementById("hermesLight"),
+ hermesStatus=document.getElementById("hermesStatus"),hermesChips=document.getElementById("hermesChips");
 
 function cardHtml(slug,svc,history,now,isNight){
   const meta=META[slug],has=!!svc,pct=has?clampPct(svc.remainingPct):null;
@@ -508,6 +543,46 @@ function cardHtml(slug,svc,history,now,isNight){
    +'</div>'
    +'<span class="tag" style="color:'+meta.color+'">已自動更新 · 每 6 小時</span>'
    +'</div></article>';
+}
+
+function applyHermesLight(night){
+  hermesImg.style.filter="none"; /* 肖像背景已是儀表板深藍，不套濾鏡以免與面板色差 */
+  hermesLight.style.background=night
+    ?"radial-gradient(380px 240px at 32% 62%, rgba(255,190,110,0.14), transparent 65%), linear-gradient(180deg, rgba(16,24,64,0.22), transparent 45%, rgba(10,14,34,0.22))"
+    :"radial-gradient(460px 280px at 30% 8%, rgba(125,155,184,0.20), transparent 60%), linear-gradient(180deg, rgba(255,255,255,0.04), transparent 40%)";
+}
+function renderHermes(bySlug,data,now,night){
+  applyHermesLight(night);
+  const present=ORDER.filter(slug=>bySlug[slug]);
+  const sleeping=present.filter(slug=>clampPct(bySlug[slug].remainingPct)<=0);
+  const low=present.filter(slug=>{const p=clampPct(bySlug[slug].remainingPct);return p>0&&p<=15;});
+  const awake=present.length-sleeping.length;
+  if(!present.length){
+    hermesStatus.textContent="尚無資料，等待下一次自動更新。";
+  }else if(sleeping.length===present.length){
+    hermesStatus.textContent=sleeping.map(slug=>META[slug].name).join("、")+" 休眠中，等待重置醒來。";
+  }else if(sleeping.length){
+    hermesStatus.textContent=sleeping.map(slug=>META[slug].name).join("、")+" 休眠中，其餘 "+awake+" 座運作中。";
+  }else if(low.length){
+    hermesStatus.textContent=low.map(slug=>META[slug].name).join("、")+" 低量，其餘運作中，留意重置時間。";
+  }else{
+    hermesStatus.textContent=present.length+" 座運作中，額度充裕。";
+  }
+  const upcoming=present
+    .map(slug=>({slug,resetAt:bySlug[slug].resetAt==null?null:Number(bySlug[slug].resetAt)}))
+    .filter(x=>x.resetAt!=null&&x.resetAt>now)
+    .sort((a,b)=>a.resetAt-b.resetAt)[0];
+  const chips=[
+    ["統籌狀態",present.length?awake+" / "+present.length+" 座運作中":"—"],
+    ["下一個重置",upcoming?META[upcoming.slug].name+" · "+fmtDateTime(upcoming.resetAt):"—"],
+    ["快照更新時間",data.generatedAt?fmtDateTime(Date.parse(data.generatedAt)):"—"]
+  ];
+  hermesChips.innerHTML=chips.map(c=>'<div class="h-chip"><p class="l">'+esc(c[0])+'</p><p class="v">'+esc(c[1])+'</p></div>').join("");
+}
+function renderHermesLocked(){
+  applyHermesLight(isNightNow(Date.now()));
+  hermesStatus.textContent="額度已上鎖 · 等待完整連結解密";
+  hermesChips.innerHTML="";
 }
 
 function renderSummary(services,history){
@@ -608,6 +683,7 @@ function renderData(data,source,keepScroll){
   }
   const now=Date.now(),night=isNightNow(now);
   grid.innerHTML=ORDER.map(slug=>cardHtml(slug,bySlug[slug],data.history,now,night)).join("");
+  renderHermes(bySlug,data,now,night);
   renderSummary(ORDER.map(slug=>bySlug[slug]),data.history);
   renderTrend(data.history);
   renderHistory(data.history);
@@ -619,6 +695,7 @@ function renderLocked(title,text){
   grid.innerHTML="";grid.style.display="none";
   panels.style.display="none";connectPanels.style.display="none";
   summaryEl.classList.remove("show");summaryEl.innerHTML="";
+  renderHermesLocked();
   banner.classList.remove("show");
   document.getElementById("lockTitle").textContent=title;
   document.getElementById("lockText").textContent=text;
@@ -749,11 +826,16 @@ function tick(){
     el.textContent=fmtCountdown(v?Number(v):null,now);
     el.classList.toggle("passed",!!v&&Number(v)<=now);
   });
-  if(lastNight!==null&&night!==lastNight&&currentData)renderData(currentData,currentSource,true);
+  if(lastNight!==null&&night!==lastNight){
+    if(currentData)renderData(currentData,currentSource,true);
+    else applyHermesLight(night);
+  }
   lastNight=night;
 }
 
 /* ---------- 啟動 ---------- */
+hermesImg.src=(window.AI_ATELIER_IMAGES||{}).hermes||"";
+applyHermesLight(isNightNow(Date.now()));
 captureKeyFromFragment();
 try{
   const saved=localStorage.getItem(MODE_STORE);

@@ -1,6 +1,6 @@
 # AI Atelier PWA
 
-五座 AI 工作室（Muse、Grok Bot、Codex、Claude、Antigravity）的週額度儀表板，靜態 PWA，可安裝到手機主畫面、離線開啟介面。視覺與原 AI Atelier 空間一致：五張場景圖為原空間的 3D 微縮工作室原圖（WebP 原封不動，以 base64 data URI 放在 `images.js`），版面、招牌、毛玻璃資訊條與日夜光影皆照原空間。
+五座 AI 工作室（Muse、Grok Bot、Codex、Claude、Antigravity）的週額度儀表板，靜態 PWA，可安裝到手機主畫面、離線開啟介面。視覺與原 AI Atelier 空間一致：五張場景圖為原空間的 3D 微縮工作室原圖（WebP 原封不動，以 base64 data URI 放在 `images.js`），版面、招牌、毛玻璃資訊條與日夜光影皆照原空間。頁首下方另有 Hermes 統籌橫幅（黑白肖像透明去背、直接疊在卡片底色上無接縫零色差＋即時摘要 chips，由解密後的五座資料計算，Hermes 不另外計算餘額；無金鑰時只顯示圖與名稱、不顯示任何數字）。
 
 ## 隱私設計
 
@@ -14,7 +14,7 @@
 | 檔案 | 說明 |
 | --- | --- |
 | `index.html` | 單檔頁面（inline CSS/JS，無外部依賴） |
-| `images.js` | 五張原空間場景圖（WebP base64 data URI，約 2.3MB） |
+| `images.js` | 五張原空間場景圖＋Hermes 黑白肖像透明去背圖（WebP base64 data URI，約 2.4MB） |
 | `manifest.webmanifest` | PWA manifest |
 | `sw.js` | Service worker：app shell（含 images.js）離線快取，快照 network-first |
 | `icon.svg` / `icon-192.svg` / `icon-512.svg` | App 圖示 |
