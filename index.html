@@ -19,7 +19,8 @@
   --sans:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+img,svg{max-width:100%}
 body{
   min-height:100vh;color:var(--text);font-family:var(--sans);
   background:
@@ -36,10 +37,19 @@ main{padding:12px 10px 40px}
 
 /* Header */
 header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:12px}
+header.top>*:first-child{flex:1 1 320px;min-width:0}
 .eyebrow{margin:0;font-size:12px;letter-spacing:.3em;color:var(--accent)}
-h1{margin:4px 0 0;font-family:var(--serif);font-size:clamp(24px,3vw,30px);font-weight:600;line-height:1.25}
-.sub{margin:4px 0 0;font-size:14px;color:var(--dim);line-height:1.65;max-width:760px}
-.head-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+h1{margin:4px 0 0;font-family:var(--serif);font-size:clamp(24px,3vw,30px);font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.sub{margin:4px 0 0;font-size:14px;color:var(--dim);line-height:1.65;max-width:760px;overflow-wrap:anywhere}
+.head-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:0;max-width:100%}
+/* 折疊展開等中間寬度：頁首改上下整齊排列靠左，避免說明文字被切、控制鈕擠在中間 */
+@media (max-width:1099px){
+  header.top{flex-direction:column;align-items:stretch}
+  header.top>*:first-child{flex:none}
+  .head-side{align-items:flex-start}
+  .head-actions{justify-content:flex-start}
+  .sub{max-width:none}
+}
 .clock{margin:0;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
 .snapshot-time{margin:0;font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums}
 .snapshot-time b{color:var(--text)}
@@ -56,9 +66,11 @@ h1{margin:4px 0 0;font-family:var(--serif);font-size:clamp(24px,3vw,30px);font-w
 
 /* Hermes 統籌橫幅 */
 .hermes{display:grid;grid-template-columns:1fr;overflow:hidden;border-radius:var(--radius);border:1px solid var(--border);background:radial-gradient(640px 320px at 12% -10%,rgba(125,155,184,.20),transparent 62%),linear-gradient(100deg,#0d1220,#161e33 55%,#1c2742);box-shadow:0 18px 50px rgba(0,0,0,.45);margin-bottom:12px}
-@media (min-width:900px){.hermes{grid-template-columns:minmax(260px,340px) minmax(0,1fr);height:240px}}
+/* 折疊手機展開（約 700–1100px）也左右排列：肖像左欄縮小、右面板填滿，不上下堆疊留大片空白 */
+@media (min-width:700px){.hermes{grid-template-columns:minmax(220px,280px) minmax(0,1fr);min-height:240px}}
+@media (min-width:1100px){.hermes{grid-template-columns:minmax(260px,340px) minmax(0,1fr)}}
 .hermes-media{position:relative;height:260px;overflow:hidden;background:transparent}
-@media (min-width:900px){.hermes-media{height:100%}}
+@media (min-width:700px){.hermes-media{height:100%;min-height:240px}}
 /* 肖像為透明去背圖，直接疊在整卡同一底色上零色差；右緣與下緣漸層淡出融入卡片，無直線接縫 */
 .hermes-media img{width:100%;height:100%;object-fit:contain;object-position:left bottom;display:block;-webkit-mask-image:linear-gradient(90deg,#000 60%,transparent 97%),linear-gradient(180deg,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 60%,transparent 97%),linear-gradient(180deg,#000 84%,transparent 100%);mask-composite:intersect}
 #hermesLight{-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 98%),linear-gradient(180deg,#000 80%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 55%,transparent 98%),linear-gradient(180deg,#000 80%,transparent 100%);mask-composite:intersect}
@@ -72,7 +84,10 @@ h1{margin:4px 0 0;font-family:var(--serif);font-size:clamp(24px,3vw,30px);font-w
 .hermes-panel .h-status{margin:3px 0 0;font-size:13.5px;line-height:1.55;color:var(--dim)}
 .hermes-studios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .hermes-studios:empty{display:none}
-@media (min-width:640px){.hermes-studios{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* 中間寬度狀態籤 3+2，座名不截斷；寬螢幕才一排五格 */
+@media (min-width:700px){.hermes-studios{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px){.hermes-studios{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:640px) and (max-width:699px){.hermes-studios{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .h-studio{border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.28);padding:6px 10px 8px;min-width:0}
 .h-studio .top{display:flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}
 .h-studio .dot{flex:none;width:8px;height:8px;border-radius:50%}
@@ -84,10 +99,37 @@ h1{margin:4px 0 0;font-family:var(--serif);font-size:clamp(24px,3vw,30px);font-w
 .hermes-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
 .hermes-chips:empty{display:none}
 .hermes-chips .h-chip:nth-child(3){grid-column:span 2}
-@media (min-width:900px){.hermes-chips{grid-template-columns:repeat(3,minmax(0,1fr))}.hermes-chips .h-chip:nth-child(3){grid-column:auto}}
+@media (min-width:700px){.hermes-chips{grid-template-columns:repeat(3,minmax(0,1fr))}.hermes-chips .h-chip:nth-child(3){grid-column:auto}}
+/* 中間寬度橫幅字級略縮，面板內容排得下 */
+@media (min-width:700px) and (max-width:1099px){
+  .hermes-panel{padding:12px 16px;gap:8px}
+  .hermes-panel .h-name{font-size:26px}
+  .hermes-panel .h-count{font-size:22px}
+}
 .h-chip{border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.28);padding:5px 11px;min-width:0}
 .h-chip .l{margin:0;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h-chip .v{margin:1px 0 0;font-size:14.5px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+/* 窄版（折疊合起約 360–430px）：上排左肖像縮小＋右標題/統籌狀態填滿，下方狀態籤與 chips 整寬撐滿，不留右側大片空白 */
+@media (max-width:699px){
+  .hermes{grid-template-columns:150px minmax(0,1fr);column-gap:2px}
+  .hermes-media{height:152px}
+  .hermes-media img{object-position:left top}
+  .hermes-panel{display:contents}
+  .h-head{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:5px;padding:10px 14px 0 2px;min-width:0}
+  .h-overview{margin-left:0;text-align:left}
+  .hermes-panel .h-sub{font-size:11px;letter-spacing:.06em;line-height:1.5}
+  .hermes-panel .h-name{font-size:28px}
+  .hermes-panel .h-count{font-size:20px;white-space:normal}
+  .hermes-panel .h-status{font-size:12.5px;line-height:1.5}
+  .hermes-studios{grid-column:1/-1;margin:2px 14px 0}
+  .hermes-chips{grid-column:1/-1;margin:8px 14px 14px}
+}
+@media (max-width:380px){
+  .hermes{grid-template-columns:136px minmax(0,1fr)}
+  .hermes-media{height:140px}
+  .hermes-panel .h-name{font-size:25px}
+  .hermes-panel .h-count{font-size:18px}
+}
 
 /* Summary */
 .summary{display:none;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
@@ -104,7 +146,8 @@ h1{margin:4px 0 0;font-family:var(--serif);font-size:clamp(24px,3vw,30px);font-w
   .studios-grid>*{grid-column:span 2}
   .studios-grid>*:nth-child(5){grid-column:2/span 2}
 }
-@media (min-width:1024px){
+/* 折疊展開約 900px 起三欄 3+2，820px 兩欄 */
+@media (min-width:900px){
   .studios-grid{grid-template-columns:repeat(6,1fr)}
   .studios-grid>*:nth-child(4){grid-column:2/span 2}
   .studios-grid>*:nth-child(5){grid-column:4/span 2}
