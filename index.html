@@ -36,18 +36,16 @@ main{padding:12px 10px 40px}
 @media (min-width:1024px){main{padding-left:16px;padding-right:16px}}
 
 /* Header */
-header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:12px}
-header.top>*:first-child{flex:1 1 320px;min-width:0}
+header.top{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding-bottom:12px}
+header.top>*:first-child{min-width:0}
 .eyebrow{margin:0;font-size:12px;letter-spacing:.3em;color:var(--accent)}
 h1{margin:4px 0 0;font-family:var(--serif);font-size:clamp(24px,3vw,30px);font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .sub{margin:4px 0 0;font-size:14px;color:var(--dim);line-height:1.65;max-width:760px;overflow-wrap:anywhere}
-.head-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:0;max-width:100%}
+.head-side{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-width:0;width:100%}
+.head-side .snapshot-time{flex:1 1 100%}
 /* 折疊展開等中間寬度：頁首改上下整齊排列靠左，避免說明文字被切、控制鈕擠在中間 */
 @media (max-width:1099px){
-  header.top{flex-direction:column;align-items:stretch}
-  header.top>*:first-child{flex:none}
-  .head-side{align-items:flex-start}
-  .head-actions{justify-content:flex-start}
+  .head-actions{justify-content:flex-end}
   .sub{max-width:none}
 }
 .clock{margin:0;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
@@ -64,71 +62,68 @@ h1{margin:4px 0 0;font-family:var(--serif);font-size:clamp(24px,3vw,30px);font-w
 .banner.show{display:flex}
 .banner .btn{padding:4px 12px;font-size:13px}
 
-/* Hermes 統籌橫幅 */
-.hermes{display:grid;grid-template-columns:1fr;overflow:hidden;border-radius:var(--radius);border:1px solid var(--border);background:radial-gradient(640px 320px at 12% -10%,rgba(125,155,184,.20),transparent 62%),linear-gradient(100deg,#0d1220,#161e33 55%,#1c2742);box-shadow:0 18px 50px rgba(0,0,0,.45);margin-bottom:12px}
-/* 折疊手機展開（約 700–1100px）也左右排列：肖像左欄縮小、右面板填滿，不上下堆疊留大片空白 */
-@media (min-width:700px){.hermes{grid-template-columns:225px minmax(0,1fr);min-height:240px}}
-@media (min-width:1100px){.hermes{grid-template-columns:255px minmax(0,1fr)}}
-.hermes-media{position:relative;height:260px;overflow:hidden;background:transparent}
-@media (min-width:700px){.hermes-media{height:100%;min-height:240px}}
-/* 肖像為透明去背圖，直接疊在整卡同一底色上零色差；右緣與下緣漸層淡出融入卡片，無直線接縫 */
-.hermes-media img{width:100%;height:100%;object-fit:contain;object-position:left bottom;display:block;-webkit-mask-image:linear-gradient(90deg,#000 60%,transparent 97%),linear-gradient(180deg,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 60%,transparent 97%),linear-gradient(180deg,#000 84%,transparent 100%);mask-composite:intersect}
-#hermesLight{-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 98%),linear-gradient(180deg,#000 80%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 55%,transparent 98%),linear-gradient(180deg,#000 80%,transparent 100%);mask-composite:intersect}
-@media (min-width:700px){.hermes-media img{object-fit:cover;object-position:left bottom;-webkit-mask-image:linear-gradient(90deg,#000 72%,transparent 100%),linear-gradient(180deg,#000 84%,transparent 100%);mask-image:linear-gradient(90deg,#000 72%,transparent 100%),linear-gradient(180deg,#000 84%,transparent 100%)}}
-.hermes-panel{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px 20px 14px 8px;background:transparent;min-width:0}
-.h-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 24px}
-.h-title{min-width:0}
+/* Hermes 統籌橫幅：3D 場景圖滿版主視覺＋深藍夜色調，面板半透明深藍疊在下方，四邊羽化溶入卡片 */
+.hermes{position:relative;overflow:hidden;border-radius:var(--radius);border:1px solid var(--border);background:#161e33;box-shadow:0 18px 50px rgba(0,0,0,.45);margin-bottom:12px}
+.hermes-media{position:absolute;top:0;left:0;right:0;height:248px;overflow:hidden}
+.hermes-media img{width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block;filter:brightness(.92) saturate(.9)}
+/* 深藍漸層 overlay：上緣微暗、下方溶入面板深藍，左右羽化，無直線接縫無色差 */
+.hermes-media::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(180deg,rgba(13,18,32,.34) 0%,rgba(13,18,32,0) 26%,rgba(13,18,32,.12) 52%,rgba(13,18,32,.88) 82%,#0d1220 100%),
+  linear-gradient(90deg,rgba(13,18,32,.30),transparent 14%,transparent 86%,rgba(13,18,32,.30))}
+#hermesLight{position:absolute;inset:0;pointer-events:none}
+.hermes-panel{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;gap:9px;min-height:336px;padding:178px 20px 16px;background:transparent;min-width:0}
+.h-head{display:flex;flex-direction:column;gap:6px;min-width:0}
+.h-toprow{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;min-width:0}
+.h-toprow .h-sub{min-width:0}
+.h-seg{flex:none;background:rgba(13,18,32,.66);border-color:rgba(147,163,189,.45);backdrop-filter:blur(6px)}
+.h-secondrow{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 24px;min-width:0}
+.h-secondrow .h-hint{flex:1 1 320px;min-width:0}
 .h-overview{margin-left:auto;text-align:right;min-width:0}
-.hermes-panel .h-name{margin:0;font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.15}
-.hermes-panel .h-sub{margin:0 0 2px;font-size:12.5px;letter-spacing:.14em;color:var(--accent)}
-.hermes-panel .h-count{margin:0;font-family:var(--serif);font-size:26px;font-weight:700;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
-.hermes-panel .h-status{margin:3px 0 0;font-size:13.5px;line-height:1.55;color:var(--dim)}
+.hermes-panel .h-name{display:none} /* 圖上已有 Hermes 字，標題不重複 */
+.hermes-panel .h-sub{margin:0;font-size:13px;letter-spacing:.18em;color:var(--accent);text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.hermes-panel .h-count{margin:0;font-family:var(--serif);font-size:26px;font-weight:700;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 10px rgba(0,0,0,.85)}
+.hermes-panel .h-status{margin:3px 0 0;font-size:16.5px;line-height:1.65;color:#d7e1f0;text-shadow:0 1px 8px rgba(0,0,0,.85)}
+.hermes-panel .h-hint{margin:0;font-size:15px;line-height:1.65;color:#c3cfe2;text-shadow:0 1px 8px rgba(0,0,0,.85)}
 .hermes-studios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .hermes-studios:empty{display:none}
-/* 中間寬度狀態籤 3+2，座名不截斷；寬螢幕才一排五格 */
 @media (min-width:700px){.hermes-studios{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1100px){.hermes-studios{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media (min-width:640px) and (max-width:699px){.hermes-studios{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.h-studio{border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.28);padding:6px 10px 8px;min-width:0}
+.h-studio{border:1px solid rgba(147,163,189,.38);border-radius:12px;background:rgba(13,18,32,.66);backdrop-filter:blur(6px);padding:6px 10px 8px;min-width:0}
 .h-studio .top{display:flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}
 .h-studio .dot{flex:none;width:8px;height:8px;border-radius:50%}
-.h-studio .nm{overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+.h-studio .nm{overflow:hidden;text-overflow:ellipsis;color:#c3cfe2}
 .h-studio .pc{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
-.h-studio .bar{margin-top:6px;height:5px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden}
+.h-studio .bar{margin-top:6px;height:5px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
 .h-studio .bar i{display:block;height:100%;border-radius:999px}
-.h-studio.sleep{opacity:.65}
-.hermes-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
+.h-studio.sleep{opacity:.7}
+.hermes-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:1px}
 .hermes-chips:empty{display:none}
 .hermes-chips .h-chip:nth-child(3){grid-column:span 2}
 @media (min-width:700px){.hermes-chips{grid-template-columns:repeat(3,minmax(0,1fr))}.hermes-chips .h-chip:nth-child(3){grid-column:auto}}
-/* 中間寬度橫幅字級略縮，面板內容排得下 */
-@media (min-width:700px) and (max-width:1099px){
-  .hermes-panel{padding:12px 16px 12px 6px;gap:8px}
-  .hermes-panel .h-name{font-size:26px}
-  .hermes-panel .h-count{font-size:22px}
-}
-.h-chip{border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.28);padding:5px 11px;min-width:0}
-.h-chip .l{margin:0;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-chip{border:1px solid rgba(147,163,189,.38);border-radius:12px;background:rgba(13,18,32,.66);backdrop-filter:blur(6px);padding:5px 11px;min-width:0}
+.h-chip .l{margin:0;font-size:11px;color:#aebdd4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h-chip .v{margin:1px 0 0;font-size:14.5px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-/* 窄版（折疊合起約 360–430px）：上排左肖像縮小＋右標題/統籌狀態填滿，下方狀態籤與 chips 整寬撐滿，不留右側大片空白 */
+@media (min-width:1100px){.hermes-media{height:264px}.hermes-media img{object-position:50% 0%}.hermes-panel{padding-top:192px}}
+/* 折疊展開（700–1099px）：橫幅略矮、字級略縮，場景完整不切 */
+@media (min-width:700px) and (max-width:1099px){
+  .hermes-media{height:232px}.hermes-panel{min-height:330px;padding:162px 16px 14px;gap:8px}
+  .hermes-panel .h-count{font-size:22px}
+  .hermes-media img{object-position:50% 0%}
+}
+/* 窄版（折疊合起約 360–430px）：場景圖裁切保留角色臉與光球，面板疊下方撐滿 */
 @media (max-width:699px){
-  .hermes{grid-template-columns:150px minmax(0,1fr);column-gap:2px}
-  .hermes-media{height:152px}
-  .hermes-media img{object-position:left top}
-  .hermes-panel{display:contents}
-  .h-head{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:5px;padding:10px 14px 0 2px;min-width:0}
-  .h-overview{margin-left:0;text-align:left}
-  .hermes-panel .h-sub{font-size:11px;letter-spacing:.06em;line-height:1.5}
-  .hermes-panel .h-name{font-size:28px}
+  .hermes-media{height:214px}.hermes-media img{object-position:6% 0%}
+  .hermes-panel{min-height:0;padding:164px 14px 14px;gap:8px}
+  .h-seg button{padding:0 11px;font-size:13px;min-height:34px}
+  .h-secondrow .h-hint{flex-basis:100%}
+  .hermes-panel .h-sub{font-size:11.5px;letter-spacing:.1em;line-height:1.5}
   .hermes-panel .h-count{font-size:20px;white-space:normal}
-  .hermes-panel .h-status{font-size:12.5px;line-height:1.5}
-  .hermes-studios{grid-column:1/-1;margin:2px 14px 0}
-  .hermes-chips{grid-column:1/-1;margin:8px 14px 14px}
+  .hermes-panel .h-status{font-size:15px;line-height:1.6}
+  .hermes-panel .h-hint{font-size:14.5px;line-height:1.6}
 }
 @media (max-width:380px){
-  .hermes{grid-template-columns:136px minmax(0,1fr)}
-  .hermes-media{height:140px}
-  .hermes-panel .h-name{font-size:25px}
+  .hermes-panel{padding-top:136px}
   .hermes-panel .h-count{font-size:18px}
 }
 
@@ -281,11 +276,6 @@ textarea{width:100%;min-height:170px;resize:vertical;border-radius:12px;border:1
     <div class="head-side">
       <p class="clock" id="clock" aria-label="台灣時間">台灣時間 —</p>
       <div class="head-actions">
-        <div class="seg" role="group" aria-label="日夜光影模式">
-          <button type="button" data-mode="auto" aria-pressed="true">自動</button>
-          <button type="button" data-mode="day" aria-pressed="false">日間</button>
-          <button type="button" data-mode="night" aria-pressed="false">夜間</button>
-        </div>
         <button class="btn" id="importBtn" type="button">匯入使用量</button>
         <button class="btn primary" id="refreshBtn" type="button">重新整理</button>
       </div>
@@ -300,18 +290,26 @@ textarea{width:100%;min-height:170px;resize:vertical;border-radius:12px;border:1
 
   <section class="hermes" id="hermes" aria-label="Hermes 統籌">
     <div class="hermes-media">
-      <img id="hermesImg" alt="Hermes 黑白肖像：黑髮白髮箍角色側臉，透明底融入卡片" draggable="false">
+      <img id="hermesImg" alt="Hermes 統籌場景：黑髮白髮箍角色在書房調度五顆彩色光球" draggable="false">
       <div class="light" id="hermesLight" aria-hidden="true"></div>
     </div>
     <div class="hermes-panel">
       <div class="h-head">
-        <div class="h-title">
+        <div class="h-toprow">
           <p class="h-sub">統籌者 · 調度五座工作室</p>
           <h2 class="h-name">Hermes</h2>
+          <div class="seg h-seg" role="group" aria-label="日夜光影模式">
+            <button type="button" data-mode="auto" aria-pressed="true">自動</button>
+            <button type="button" data-mode="day" aria-pressed="false">日間</button>
+            <button type="button" data-mode="night" aria-pressed="false">夜間</button>
+          </div>
         </div>
-        <div class="h-overview">
-          <p class="h-count" id="hermesCount"></p>
-          <p class="h-status" id="hermesStatus">額度已上鎖 · 等待完整連結解密</p>
+        <div class="h-secondrow">
+          <p class="h-hint">✦ 桌上五盞燈就是五座工作室，點上方 Hermes 圖打招呼，她會回你一句統籌台詞。</p>
+          <div class="h-overview">
+            <p class="h-count" id="hermesCount"></p>
+            <p class="h-status" id="hermesStatus">額度已上鎖 · 等待完整連結解密</p>
+          </div>
         </div>
       </div>
       <div class="hermes-studios" id="hermesStudios"></div>
@@ -614,7 +612,7 @@ function cardHtml(slug,svc,history,now,isNight){
 }
 
 function applyHermesLight(night){
-  hermesImg.style.filter="none"; /* 肖像背景已是儀表板深藍，不套濾鏡以免與面板色差 */
+  hermesImg.style.filter=night?"brightness(.8) saturate(.85)":"brightness(.92) saturate(.9)"; /* 場景圖深藍夜色調統一儀表板 */
   hermesLight.style.background=night
     ?"radial-gradient(380px 240px at 32% 62%, rgba(255,190,110,0.14), transparent 65%), linear-gradient(180deg, rgba(16,24,64,0.22), transparent 45%, rgba(10,14,34,0.22))"
     :"radial-gradient(460px 280px at 30% 8%, rgba(125,155,184,0.20), transparent 60%), linear-gradient(180deg, rgba(255,255,255,0.04), transparent 40%)";
