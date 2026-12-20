@@ -422,9 +422,10 @@ textarea{width:100%;min-height:170px;resize:vertical;border-radius:12px;border:1
     <button class="btn primary" id="importApplyBtn" type="button">套用匯入</button>
   </div>
 </dialog>
-<script src="images.js?v=55"></script>
-<script src="scenes-c3.js?v=55"></script>
-<script src="scene-m3.js?v=55"></script>
+<script src="images.js?v=56"></script>
+<script src="scenes-c3.js?v=56"></script>
+<script src="scene-m3.js?v=56"></script>
+<script src="scene-c5.js?v=56"></script>
 <script>
 "use strict";
 const META={
@@ -676,6 +677,7 @@ function fxHtml(slug,img,filter){
     const rays='<svg class="full" viewBox="0 0 1280 960" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sea-ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bdf3e2" stop-opacity="0.34"/><stop offset="100%" stop-color="#bdf3e2" stop-opacity="0"/></linearGradient></defs><g class="anim-ray-sway"><polygon points="180,0 300,0 470,760 300,760" fill="url(#sea-ray)"/><polygon points="560,0 650,0 800,720 680,720" fill="url(#sea-ray)" opacity="0.75"/><polygon points="920,0 1060,0 1180,680 1010,680" fill="url(#sea-ray)" opacity="0.6"/></g></svg>';
     return '<div class="fx fx-grok" aria-hidden="true">'+rays+b+'<span data-fishhost></span></div>';
   }
+  if(slug==="chatgpt"&&window.CodexC5)return '<div class="fx" aria-hidden="true" data-codex-c5="C5" style="visibility:hidden;pointer-events:none;filter:'+filter+'"></div>';
   if(slug==="chatgpt"){
     return '<div class="fx fx-codex" aria-hidden="true" style="filter:'+filter+'">'+waterfallSvg()+climberSvg()+'</div>';
   }
@@ -994,6 +996,7 @@ function renderData(data,source,keepScroll){
   const now=Date.now(),night=isNightNow(now);
   grid.innerHTML=ORDER.map(slug=>cardHtml(slug,bySlug[slug],data.history,now,night,data.generatedAt)).join("");
   window.AtelierScenes?.install(grid,window.AI_ATELIER_IMAGES);
+  window.CodexC5?.install(grid,window.AI_ATELIER_IMAGES);
   window.MuseM3?.install(grid,window.AI_ATELIER_IMAGES);
   renderHermes(bySlug,data,now,night);
   renderSummary(ORDER.map(slug=>bySlug[slug]),data.history); spawnFx();
@@ -1004,7 +1007,7 @@ function renderData(data,source,keepScroll){
 }
 function renderLocked(title,text){
   currentData=null;currentSource=null;
-  window.MuseM3?.stop();window.AtelierScenes?.stop();grid.innerHTML="";grid.style.display="none";
+  window.CodexC5?.stop();window.MuseM3?.stop();window.AtelierScenes?.stop();grid.innerHTML="";grid.style.display="none";
   panels.style.display="none";connectPanels.style.display="none";
   summaryEl.classList.remove("show");summaryEl.innerHTML="";
   renderHermesLocked();
@@ -1056,7 +1059,7 @@ grid.addEventListener("click",e=>{
     st.timer=setTimeout(()=>{slot.innerHTML="";},3200);
   }
   if(!sleeping){
-    const img=btn.parentElement.querySelector("canvas[data-atelier-scene],canvas[data-muse-m3]")||btn.querySelector("img");
+    const img=btn.parentElement.querySelector("canvas[data-atelier-scene],canvas[data-muse-m3],[data-codex-c5]")||btn.querySelector("img");
     if(img){img.classList.remove("char-bouncing");void img.offsetWidth;img.classList.add("char-bouncing");
       setTimeout(()=>img.classList.remove("char-bouncing"),700);}
     const sp=grid.querySelector('[data-sparkle="'+slug+'"]');
